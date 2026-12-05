@@ -2,6 +2,21 @@
 
 All notable changes to Antik. Newest first.
 
+## 0.3.0 (2026-12-05): 4-key mode
+
+**Added**
+- **4-key mode** (the **2 | 4** switch next to the curve name): one curve across 3 to 8 keyframes in a row, for an "in, hold, out" move or a speed ramp. Your real keys are the points; you shape the handles in between. Middle keys stay smooth (one slope on both sides); hold <kbd>Alt</kbd> / <kbd>Option</kbd> while dragging to break a key, double-click it to make it smooth again. Handles snap flat near zero slope.
+- 5 shapes for it: Smooth, Easy Ease, Speed Ramp, Soft Ends, Linear. They adapt to the timing and values of your keys.
+- Apply writes all segments in one undo step; Read loads the curve of the selected keys back (and recognises the shape). The panel follows your key selection when you come back to it.
+- `tools/ae-four-test.jsx`: 9 tests (rotation, broken handles, scale hold, position, opacity limits, 5 keys, wrong selections, mask path, one undo). All match within 0.001 %.
+
+**Fixed**
+- The background photo was not shown again after reopening the panel or restarting After Effects (the saved file was read back with line breaks).
+- The knob of the settings sliders stuck out of its track at 100 % and was cut off.
+
+**Not yet**
+- 4-key curves can't be saved to the Collection yet.
+
 ## 0.2.0 (2026-12-05): Logo, paths and colours, bug hunt
 
 **Added**

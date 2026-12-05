@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.2.0-B6A6F0?style=flat-square&labelColor=18181B">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.3.0-B6A6F0?style=flat-square&labelColor=18181B">
   <img alt="After Effects" src="https://img.shields.io/badge/After%20Effects-2024%2B-B6A6F0?style=flat-square&labelColor=18181B">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-tested-B6A6F0?style=flat-square&labelColor=18181B">
   <img alt="macOS" src="https://img.shields.io/badge/macOS-untested-8E8A83?style=flat-square&labelColor=18181B">
@@ -39,6 +39,7 @@ After Effects' own graph editor is slow for fast work: speed and influence are h
 | --- | --- |
 | **Shape and apply** | Drag two handles in a clean 0-to-1 graph and click **Apply**. Antik turns the curve into exact keyframe speed and influence. |
 | **8 essentials** | Linear, Easy Ease, Ease In, Ease Out, Ease In-Out, Expo Out, Velocity, Back Out. Not eighty, just the ones you actually use. |
+| **4-key mode** | Switch **2 \| 4** and shape one curve across 3 to 8 keys: in, hold, out, or a speed ramp. Your keys are the points, middle keys stay smooth, 5 shapes to start from. |
 | **Your Collection** | Save any curve with ☆ or <kbd>Ctrl</kbd>+<kbd>S</kbd>. It survives updates; export and import it as a file. |
 | **Read from AE** | Pull the curve of your selected keyframes into Antik, tweak it, put it back. |
 | **Edge snap** | Handles lock onto 0 and 1, so you only overshoot on purpose. Hold <kbd>Alt</kbd> for free dragging. |
@@ -136,6 +137,14 @@ The **gear** opens the settings: edge snap, auto-apply (every change goes straig
 
 Pasting understands `0.42, 0, 0.58, 1`, `[0.42, 0, 0.58, 1]` and `cubic-bezier(0.42, 0, 0.58, 1)`.
 
+### 4-key mode
+
+1. Select **3 to 8 keyframes in a row** on one property (for example 4 scale keys: zoom in, hold, zoom out).
+2. Click **4** next to the curve name. The graph shows your keys as points.
+3. Pick a shape (Smooth, Easy Ease, Speed Ramp, Soft Ends, Linear) or drag the handles, then click **Apply**.
+
+Middle keys stay smooth: both of their handles turn together. Hold <kbd>Alt</kbd> / <kbd>Option</kbd> while dragging to break one, double-click the key to make it smooth again. **Read** (↓) loads the curve of your keys. 4-key curves can't be saved to the Collection yet.
+
 ## How it works
 
 A curve is stored like CSS `cubic-bezier(x1, y1, x2, y2)`. For a move from keyframe A to B with average speed `avg = (value B − value A) / (time B − time A)`:
@@ -147,6 +156,8 @@ Each dimension gets its own average speed; spatial properties use the length of 
 
 Works on: any numeric property (opacity, rotation, scale, position, 3D, separate dimensions, effect sliders, colours) and mask / shape layer paths. Skipped: things without a curve, such as Source Text. The edge cases are covered by [`tools/ae-edge-test.jsx`](tools/ae-edge-test.jsx).
 
+**4-key mode:** the keys are laid out by time (x) and by how far their value is along the move (y, 0 to 1). Every key gets an in and an out handle with an influence (its share of the segment) and a slope; Antik turns the slope into AE speed with the value change per graph unit of that segment. Tested with [`tools/ae-four-test.jsx`](tools/ae-four-test.jsx): 9 cases, AE's values matched within 0.001 %.
+
 **Tested in After Effects 2026 (26.2.1, Windows):** 8 curves on opacity, rotation and position, sampled at 9 points each. AE's real values matched the curve within **0.001 %** of the move, and every curve read back exactly. The test script is in [`tools/ae-test.jsx`](tools/ae-test.jsx), so you can run it yourself (File › Scripts › Run Script File).
 
 ## Project structure
@@ -154,12 +165,12 @@ Works on: any numeric property (opacity, rotation, scale, position, 3D, separate
 ```
 extension/            the panel that gets installed
   CSXS/manifest.xml   CEP manifest (AE 2024+, min size 200 × 260 px)
-  client/             panel UI: index.html, css/antik.css, js/curve.js, js/bridge.js, js/app.js
+  client/             panel UI: index.html, css/antik.css, js/curve.js, js/bridge.js, js/four.js, js/app.js
   host/antik.jsx      ExtendScript: apply and read curves inside After Effects
   icons/              panel icons (PNG, built from the logo)
 assets/               logo.svg, logo-mark.svg, banner.svg, social-preview.png
 docs/                 website (GitHub Pages) and live demo
-tools/                build-standalone.ps1 (one-file demo), build-icons.ps1 (PNG icons), ae-test.jsx (formula test)
+tools/                build-standalone.ps1 (one-file demo), build-icons.ps1 (PNG icons), ae-test.jsx (formula test), ae-edge-test.jsx, ae-four-test.jsx
 install.*             installers for Windows (.cmd/.ps1) and macOS (.sh)
 ```
 
@@ -176,10 +187,12 @@ install.*             installers for Windows (.cmd/.ps1) and macOS (.sh)
 
 - [x] Graph editor, 8 essentials, Collection, edge snap, previous curve, right-click menu, settings, background photo
 - [x] Formula tested in After Effects 2026
+- [x] Curves across more than two keyframes (4-key mode)
 - [ ] Test on macOS (help wanted)
 - [ ] Signed ZXP package
 - [ ] Bundled Inter typeface
-- [ ] v2 ideas: curves with more than two points, apply as expression, search in long Collections
+- [ ] Save 4-key curves to the Collection
+- [ ] v2 ideas: apply as expression, search in long Collections
 
 ## About me
 
