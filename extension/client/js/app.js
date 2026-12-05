@@ -27,6 +27,9 @@
   var drawIn = null;                             /* opening animation start time */
   var saveMode = null;                           /* { kind: "save" } or { kind: "rename", id } */
   var promptDir = "both";
+  var goal = null;                               /* curve a running morph is heading to */
+  var autoPolicy = null;                         /* clamp/skip answer reused by Auto-apply this session */
+  var gridKey = "";                              /* last drawn y range of the grid */
 
   var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var settings = { snap: true, auto: false, reduce: prefersReduced, bg: false, op: 60, bl: 12 };
@@ -142,17 +145,22 @@
       V.hi += (T.hi - V.hi) * 0.16;
     }
     var k = 240 / G;
-    var g = "";
-    for (var i = 0; i <= 4; i++) {
-      var Y = py(i / 4);
-      var X = px(i / 4);
-      g += '<line x1="40" x2="200" y1="' + Y + '" y2="' + Y + '"/><line x1="' + X + '" x2="' + X + '" y1="' + py(1) + '" y2="' + py(0) + '"/>';
+    /* The grid only changes when the visible range or the graph size changes: no DOM work while idle */
+    var gk = V.lo.toFixed(4) + "/" + V.hi.toFixed(4) + "/" + G;
+    if (gk !== gridKey) {
+      gridKey = gk;
+      var g = "";
+      for (var i = 0; i <= 4; i++) {
+        var Y = py(i / 4);
+        var X = px(i / 4);
+        g += '<line x1="40" x2="200" y1="' + Y + '" y2="' + Y + '"/><line x1="' + X + '" x2="' + X + '" y1="' + py(1) + '" y2="' + py(0) + '"/>';
+      }
+      $("grid").innerHTML = g;
+      attrs($("e1"), { y1: py(1), y2: py(1) });
+      attrs($("e0"), { y1: py(0), y2: py(0) });
+      attrs($("p0"), { cx: px(0), cy: py(0), r: 3 * k });
+      attrs($("p1"), { cx: px(1), cy: py(1), r: 3 * k });
     }
-    $("grid").innerHTML = g;
-    attrs($("e1"), { y1: py(1), y2: py(1) });
-    attrs($("e0"), { y1: py(0), y2: py(0) });
-    attrs($("p0"), { cx: px(0), cy: py(0), r: 3 * k });
-    attrs($("p1"), { cx: px(1), cy: py(1), r: 3 * k });
 
     var cv = $("cv");
     cv.setAttribute("d", pathOf(c));
@@ -186,8 +194,9 @@
   }
 
   /* ---------- Curve changes ---------- */
+  /* The curve as the user chose it: while a morph runs, that is where it is heading, not the frame in between */
   function snapshot() {
-    return c.slice();
+    return (goal || c).slice();
   }
 
   function record(before) {
@@ -211,11 +220,13 @@
     var from = c.slice();
     var id = ++morphId;
     if (settings.reduce) {
+      goal = null;
       c = to.slice();
       fit();
       ui();
       return;
     }
+    goal = to.slice();
     var start = performance.now();
     (function step(now) {
       if (id !== morphId) return;
@@ -225,7 +236,7 @@
       fit();
       ui();
       if (t < 1) requestAnimationFrame(step);
-      else { c = to.slice(); fit(); ui(); }
+      else { c = to.slice(); goal = null; fit(); ui(); }
     })(start);
   }
 
@@ -233,9 +244,9 @@
   function setCurve(to, opts) {
     opts = opts || {};
     to = C.normalize(to);
-    if (C.same(to, c)) return;
+    if (C.same(to, snapshot())) return;
     if (opts.record !== false) record(snapshot());
-    showGhost(c);
+    showGhost(snapshot());
     morphTo(to);
     if (opts.auto !== false) autoApply();
   }
@@ -244,7 +255,7 @@
     if (!hist.length) return;
     fut.push(snapshot());
     var to = hist.pop();
-    showGhost(c);
+    showGhost(snapshot());
     morphTo(to);
     autoApply();
   }
@@ -253,7 +264,7 @@
     if (!fut.length) return;
     hist.push(snapshot());
     var to = fut.pop();
-    showGhost(c);
+    showGhost(snapshot());
     morphTo(to);
     autoApply();
   }
@@ -262,7 +273,7 @@
   function autoApply() {
     if (!settings.auto) return;
     clearTimeout(autoTimer);
-    autoTimer = setTimeout(function () { apply("both", "ask", true); }, 220);
+    autoTimer = setTimeout(function () { apply("both", autoPolicy || "ask", true); }, 220);
   }
 
   /* ---------- UI refresh ---------- */
@@ -271,11 +282,11 @@
       var over = i % 2 === 1 && (v > 1.001 || v < -0.001);
       return '<span class="' + (over ? "over" : "") + '">' + v.toFixed(2) + "</span>";
     }).join("");
-    $("nm").textContent = setOpen ? "Settings" : nameFor(c);
-    var saved = find(c, collection);
+    $("nm").textContent = setOpen ? "Settings" : nameFor(snapshot());
+    var saved = find(snapshot(), collection);
     $("star").innerHTML = saved ? "&#9733;" : "&#9734;";
     $("star").title = saved ? "In your Collection as " + saved.name : "Save to Collection (" + (B.isMac ? "Cmd" : "Ctrl") + "+S)";
-    var k = C.key(c);
+    var k = C.key(snapshot());
     var tiles = document.querySelectorAll(".tile");
     for (var i = 0; i < tiles.length; i++) tiles[i].classList.toggle("on", tiles[i].dataset.k === k);
   }
@@ -300,12 +311,21 @@
     d.innerHTML = '<svg viewBox="0 0 60 44"><path pathLength="1" d="' + miniPath(item.bezier) + '"/></svg><div class="nm">' + esc(item.name) + "</div>";
     var p = d.querySelector("path");
     d.addEventListener("mouseenter", function () {
+      /* Compact tiles have no label: show the name in the header while hovering */
+      if (mode === "compact" && !setOpen) {
+        $("nm").textContent = item.name;
+        $("nm").classList.add("peek");
+      }
       if (settings.reduce) return;
       p.style.transition = "none";
       p.style.strokeDashoffset = "1";
       p.getBoundingClientRect();
       p.style.transition = "stroke-dashoffset .45s cubic-bezier(.22,1,.36,1)";
       p.style.strokeDashoffset = "0";
+    });
+    d.addEventListener("mouseleave", function () {
+      $("nm").classList.remove("peek");
+      ui();
     });
     d.addEventListener("click", function () { setCurve(item.bezier); });
     if (own) {
@@ -369,8 +389,10 @@
     h.addEventListener("pointerdown", function (e) {
       if (e.button !== 0) return;
       e.preventDefault();
+      var before = snapshot();
       morphId++;
-      drag = { i: Number(h.dataset.i), before: snapshot(), halo: halo };
+      if (goal) { c = goal; goal = null; }
+      drag = { i: Number(h.dataset.i), before: before, halo: halo };
       showGhost(c);
       svg.setPointerCapture(e.pointerId);
     });
@@ -412,7 +434,7 @@
     var row = $("nums").parentNode;
     row.classList.add("typing");
     var input = $("numin");
-    input.value = C.toBezierText(c);
+    input.value = C.toBezierText(snapshot());
     input.focus();
     input.select();
   });
@@ -446,6 +468,7 @@
     skippedAll: "These properties can't take a curve.",
     hold: "Hold keyframes have no curve to read.",
     flat: "Both keyframes have the same value, so there's no curve to read.",
+    noAnswer: "After Effects didn't answer. Close and reopen the panel.",
     demo: "This is the demo. In After Effects this reads the curve of your selected keyframes."
   };
 
@@ -478,8 +501,9 @@
   }
 
   function apply(direction, policy, quiet) {
-    var over = C.overshoots(c);
-    var nums = c.map(function (v) { return (+v).toFixed(4); }).join(",");
+    var k = snapshot();
+    var over = C.overshoots(k);
+    var nums = k.map(function (v) { return (+v).toFixed(4); }).join(",");
     var script = "antik.apply(" + nums + ',"' + direction + '",' + over + ',"' + (policy || "ask") + '")';
     return B.evalScript(script).then(function (raw) {
       var r = parseResult(raw);
@@ -508,6 +532,8 @@
       if (r.ok && validCurve(r.bezier)) {
         setCurve(r.bezier, { auto: false });
         toast("Read from " + (r.prop || "keyframes") + ".");
+      } else if (r.ok) {
+        toast("This curve can't be shown in Antik.", { warn: true });
       } else {
         toast(message(r.error || "noAnswer"), { warn: r.error !== "demo" });
       }
@@ -534,17 +560,18 @@
     $("prompt").classList.remove("on");
   }
 
-  $("pclamp").addEventListener("click", function () { closePrompt(); apply(promptDir, "clamp"); });
-  $("pskip").addEventListener("click", function () { closePrompt(); apply(promptDir, "skip"); });
+  /* The answer is also reused by Auto-apply, so it doesn't ask again on every small change */
+  $("pclamp").addEventListener("click", function () { closePrompt(); autoPolicy = "clamp"; apply(promptDir, "clamp"); });
+  $("pskip").addEventListener("click", function () { closePrompt(); autoPolicy = "skip"; apply(promptDir, "skip"); });
   $("pcancel").addEventListener("click", closePrompt);
 
   /* ---------- Collection: save, rename, overwrite, delete ---------- */
   function openSave(m) {
     if (setOpen) return;
     if (m.kind === "save") {
-      var existing = find(c);
+      var existing = find(snapshot());
       if (existing) {
-        var own = find(c, collection);
+        var own = find(snapshot(), collection);
         toast(own ? "Already in your Collection as “" + existing.name + "”." : "This is the essential “" + existing.name + "”.");
         return;
       }
@@ -582,7 +609,7 @@
     var item = {
       id: "c" + Date.now().toString(36),
       name: uniqueName(raw),
-      bezier: C.normalize(c),
+      bezier: C.normalize(snapshot()),
       created: today()
     };
     collection.push(item);
@@ -592,12 +619,12 @@
   }
 
   function overwrite(id) {
-    var dup = find(c);
+    var dup = find(snapshot());
     if (dup && dup.id !== id) {
       toast("This curve is already saved as “" + dup.name + "”.");
       return;
     }
-    collection.forEach(function (x) { if (x.id === id) x.bezier = C.normalize(c); });
+    collection.forEach(function (x) { if (x.id === id) x.bezier = C.normalize(snapshot()); });
     saveCollection();
     lib(id);
   }
@@ -659,8 +686,13 @@
       toast("That file isn't an Antik Collection.", { warn: true });
       return;
     }
+    var list = data && data.curves instanceof Array ? data.curves : data instanceof Array ? data : null;
+    if (!list) {
+      toast("That file isn't an Antik Collection.", { warn: true });
+      return;
+    }
     var added = 0;
-    (data.curves || []).forEach(function (x) {
+    list.forEach(function (x) {
       if (!x || !validCurve(x.bezier) || find(x.bezier)) return;
       collection.push({
         id: "c" + Date.now().toString(36) + added,
@@ -697,7 +729,7 @@
 
   /* ---------- Copy / paste ---------- */
   function copyText(text) {
-    clip = c.slice();
+    clip = snapshot();
     var done = function () { toast("Copied"); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text); done(); });
@@ -791,10 +823,10 @@
       { label: "Undo", kbd: mod + "+Z", disabled: !hist.length, run: undo },
       { label: "Redo", kbd: mod + "+Shift+Z", disabled: !fut.length, run: redo },
       "-",
-      { label: "Reverse curve", run: function () { setCurve(C.reverse(c)); } },
+      { label: "Reverse curve", run: function () { setCurve(C.reverse(snapshot())); } },
       "-",
-      { label: "Copy as Bezier", run: function () { copyText(C.toBezierText(c)); } },
-      { label: "Copy as CSS", run: function () { copyText(C.toCSS(c)); } },
+      { label: "Copy as Bezier", run: function () { copyText(C.toBezierText(snapshot())); } },
+      { label: "Copy as CSS", run: function () { copyText(C.toCSS(snapshot())); } },
       { label: "Paste curve", kbd: mod + "+V", run: pasteFromMenu },
       "-",
       { label: "Apply ease in only", kbd: "Shift+click", run: function () { apply("in", "ask"); } },
@@ -1004,7 +1036,7 @@
   /* ---------- Mini mode arrows ---------- */
   function step(dir) {
     var list = all();
-    var k = C.key(c);
+    var k = C.key(snapshot());
     var i = -1;
     list.forEach(function (x, j) { if (C.key(x.bezier) === k) i = j; });
     if (i < 0) i = dir > 0 ? -1 : 0;
@@ -1036,8 +1068,11 @@
     var w = ak.clientWidth - 28;
     var h = ak.clientHeight - 28;
     var head = 40;
-    var ctrl = 28 + 8 + 40 + 16 + ($("saverow").classList.contains("on") ? 40 : 0);
-    var m = (w < 220 || h < 340) ? "mini" : w < 300 ? "compact" : (w >= 460 && w / h >= 1.1) ? "wide" : "stack";
+    var tiny = w < 190;
+    ak.classList.toggle("tiny", tiny);
+    var ctrl = 28 + 8 + 40 + 16 + ($("saverow").classList.contains("on") ? 40 : 0) + (tiny ? 30 : 0);
+    /* Narrow but tall keeps the library (compact); mini is for panels that are short or extremely narrow */
+    var m = (w < 150 || h < 340) ? "mini" : w < 300 ? "compact" : (w >= 460 && w / h >= 1.1) ? "wide" : "stack";
     if (m !== mode) {
       mode = m;
       ["mini", "compact", "wide", "stack"].forEach(function (x) { ak.classList.toggle(x, x === m); });

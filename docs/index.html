@@ -7,7 +7,12 @@
   <meta name="description" content="Antik is a free, open-source graph editor panel for Adobe After Effects. Shape an easing curve, save it to your Collection and apply it to keyframes with one click.">
   <meta property="og:title" content="Antik: the free graph editor for After Effects">
   <meta property="og:description" content="Shape a curve, save it, apply it with one click. Free and open source.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181B'/%3E%3Cpath d='M6 25C17 25 15 7 26 7' fill='none' stroke='%23B6A6F0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta property="og:image" content="https://bxldia.github.io/antik/og.png">
+  <meta property="og:url" content="https://bxldia.github.io/antik/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#18181B">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
@@ -131,11 +136,12 @@
     .soc .go { margin-left: auto; color: var(--muted); transition: transform .3s var(--ease), color .3s; }
     .soc:hover .go { transform: translateX(3px); color: var(--lav); }
     .soc.copy { cursor: pointer; font: inherit; text-align: left; width: 100%; }
-    .gaming { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 14px; border: 1px dashed rgba(182,166,240,.3); color: var(--soft); font-size: 14px; }
+    .gaming { margin: 28px 0 14px; display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 14px; border: 1px dashed rgba(182,166,240,.3); color: var(--soft); font-size: 14px; }
     @media (max-width: 900px) { .about { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: 28px; } .about p { margin-left: auto; margin-right: auto; } .socials { grid-template-columns: 1fr; } }
 
     footer { padding: 48px 0 64px; border-top: 1px solid var(--hair); color: var(--muted); font-size: 14px; }
     footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    footer .fl { display: flex; align-items: center; gap: 10px; }
 
     .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
     .reveal.in { opacity: 1; transform: none; }
@@ -159,7 +165,7 @@
   <nav>
     <div class="wrap">
       <a class="logo" href="#top">
-        <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 26C17 26 15 6 27 6" fill="none" stroke="#B6A6F0" stroke-width="3" stroke-linecap="round"/></svg>
+        <img src="logo.svg" width="28" height="28" alt="">
         Antik
       </a>
       <a class="l" href="#features">Features</a>
@@ -346,7 +352,8 @@
       <details><summary>Why does the installer change "PlayerDebugMode"?</summary><p>Antik is not shipped as a signed ZXP package yet. After Effects only loads unsigned panels when this setting is on. It is set for your user only, other panels use the same setting, and it can be switched back at any time. A signed package is planned.</p></details>
       <details><summary>Can I undo an Apply?</summary><p>Yes. Every Apply is one step in After Effects' own undo, so <kbd>Ctrl</kbd>+<kbd>Z</kbd> in AE takes it back. Inside the panel, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes curve edits.</p></details>
       <details><summary>Where is my Collection stored?</summary><p>In <code>%APPDATA%\Antik</code> on Windows and <code>~/Library/Application Support/Antik</code> on Mac, outside the extension, so updates never touch it. Export it from the settings to back it up.</p></details>
-      <details><summary>What about overshoot on opacity?</summary><p>Properties with fixed limits, like opacity, can't go past them. Antik asks once: clamp the curve for those properties, or skip them.</p></details>
+      <details><summary>What about overshoot on opacity?</summary><p>Properties with fixed limits, like opacity, can't go past them. If a curve would really push them past a limit, Antik asks once: clamp the curve for those properties, or skip them.</p></details>
+      <details><summary>Which properties work?</summary><p>Every numeric property (opacity, rotation, scale, position in 2D and 3D, separate dimensions, effect sliders, colours) and mask or shape layer paths. Tested in After Effects 2026 with 18 edge cases. Things without a curve, like Source Text, are skipped.</p></details>
     </div>
   </section>
 
@@ -401,17 +408,27 @@
           <span class="si"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22V12M12 12l-6-6M12 12l6-6M12 12H4M12 12h8"/></svg></span>
           <span><b>Linktree</b><small>linktr.ee/exyzua</small></span><span class="go">&rarr;</span>
         </a>
-        <div class="gaming">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B6A6F0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/></svg>
-          <span>I also run a <b style="color:var(--text);font-weight:500">gaming channel</b> under a different name.</span>
-        </div>
+      </div>
+      <div class="gaming reveal">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B6A6F0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/></svg>
+        <span>I also do <b style="color:var(--text);font-weight:500">gaming</b> under a different name: <b style="color:var(--lav);font-weight:500">Beldia</b>.</span>
+      </div>
+      <div class="socials reveal">
+        <a class="soc" href="https://guns.lol/beldia" target="_blank" rel="noopener">
+          <span class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/></svg></span>
+          <span><b>Beldia</b><small>guns.lol/beldia &middot; gaming</small></span><span class="go">&rarr;</span>
+        </a>
+        <a class="soc" href="https://x.com/Bxldia" target="_blank" rel="noopener">
+          <span class="si"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 2.5h3.3l-7.2 8.2 8.5 10.8h-6.6l-5.2-6.8-5.9 6.8H1.4l7.7-8.8L1 2.5h6.8l4.7 6.2 5.3-6.2zm-1.2 17.1h1.8L6.6 4.3H4.6l12 15.3z"/></svg></span>
+          <span><b>X</b><small>@Bxldia</small></span><span class="go">&rarr;</span>
+        </a>
       </div>
     </div>
   </section>
 
   <footer>
     <div class="wrap">
-      <span>&copy; 2026 Created by exyzua &middot; MIT License</span>
+      <span class="fl"><img src="logo.svg" width="20" height="20" alt="">&copy; 2026 Created by exyzua &middot; MIT License</span>
       <span><a href="https://github.com/Bxldia/antik">GitHub</a> &middot; <a href="https://github.com/Bxldia/antik/issues">Report a bug</a> &middot; <a href="https://github.com/Bxldia/antik/blob/main/CHANGELOG.md">Changelog</a></span>
     </div>
   </footer>

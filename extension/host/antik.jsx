@@ -24,6 +24,47 @@ var antik = (function () {
     return t === PropertyValueType.TwoD_SPATIAL || t === PropertyValueType.ThreeD_SPATIAL;
   }
 
+  /* Mask paths and shape layer paths take a temporal ease too; their speed is measured in "moves per second". */
+  function isShape(t) {
+    return t === PropertyValueType.SHAPE;
+  }
+
+  /* Properties Antik can put a curve on. */
+  function canEase(p) {
+    return isNumeric(p.propertyValueType) || isShape(p.propertyValueType);
+  }
+
+  /* Lowest and highest progress the curve reaches (0..1 unless it overshoots). */
+  function curveRange(y1, y2) {
+    var lo = 0, hi = 1;
+    for (var i = 1; i < 64; i++) {
+      var s = i / 64, m = 1 - s;
+      var y = 3 * y1 * s * m * m + 3 * y2 * s * s * m + s * s * s;
+      if (y < lo) lo = y;
+      if (y > hi) hi = y;
+    }
+    return { lo: lo, hi: hi };
+  }
+
+  /* True if the curve would push a bounded property (opacity, a slider ...) past its limits on any selected segment. */
+  function leavesBounds(p, r) {
+    if (!isNumeric(p.propertyValueType) || !(p.hasMin || p.hasMax)) return false;
+    var starts = segmentStarts(p);
+    var eps = 1e-6;
+    for (var s = 0; s < starts.length; s++) {
+      var va = p.keyValue(starts[s]);
+      var vb = p.keyValue(starts[s] + 1);
+      if (!(va instanceof Array)) { va = [va]; vb = [vb]; }
+      for (var d = 0; d < va.length; d++) {
+        var lo = va[d] + Math.min(r.lo * (vb[d] - va[d]), r.hi * (vb[d] - va[d]));
+        var hi = va[d] + Math.max(r.lo * (vb[d] - va[d]), r.hi * (vb[d] - va[d]));
+        if (p.hasMin && lo < p.minValue - eps) return true;
+        if (p.hasMax && hi > p.maxValue + eps) return true;
+      }
+    }
+    return false;
+  }
+
   function activeComp() {
     var item = app.project ? app.project.activeItem : null;
     return item instanceof CompItem ? item : null;
@@ -54,10 +95,21 @@ var antik = (function () {
 
   /* Value change per ease dimension between key a and key b. */
   function deltas(p, a, b, n) {
-    var va = p.keyValue(a);
-    var vb = p.keyValue(b);
     var out = [];
     var d;
+    if (isShape(p.propertyValueType)) {
+      out.push(1);
+      return out;
+    }
+    var va = p.keyValue(a);
+    var vb = p.keyValue(b);
+    if (p.propertyValueType === PropertyValueType.COLOR) {
+      /* AE measures colour speed as the RGBA distance in 0..255 steps (tested in AE 2026) */
+      var c2 = 0;
+      for (d = 0; d < va.length; d++) c2 += (vb[d] - va[d]) * (vb[d] - va[d]);
+      out.push(Math.sqrt(c2) * 255);
+      return out;
+    }
     if (isSpatial(p.propertyValueType)) {
       var sum = 0;
       for (d = 0; d < va.length; d++) sum += (vb[d] - va[d]) * (vb[d] - va[d]);
@@ -87,13 +139,12 @@ var antik = (function () {
     if (!props.length) return fail("noKeys");
 
     var i, p;
+    var range = curveRange(y1, y2);
     if (overshoots && policy === "ask") {
       var bounded = [];
       for (i = 0; i < props.length; i++) {
         p = props[i];
-        if (isNumeric(p.propertyValueType) && (p.hasMin || p.hasMax) && segmentStarts(p).length) {
-          bounded.push(str(p.name));
-        }
+        if (leavesBounds(p, range)) bounded.push(str(p.name));
       }
       if (bounded.length) {
         return '{"ok":false,"error":"bounded","props":[' + bounded.join(",") + "]}";
@@ -108,13 +159,13 @@ var antik = (function () {
     try {
       for (i = 0; i < props.length; i++) {
         p = props[i];
-        if (!isNumeric(p.propertyValueType)) {
+        if (!canEase(p)) {
           skipped++;
           continue;
         }
         var cy1 = y1;
         var cy2 = y2;
-        if (overshoots && (p.hasMin || p.hasMax)) {
+        if (overshoots && leavesBounds(p, range)) {
           if (policy === "skip") {
             skipped++;
             continue;
@@ -183,7 +234,7 @@ var antik = (function () {
     var props = keyedProps(comp);
     for (var i = 0; i < props.length; i++) {
       var p = props[i];
-      if (!isNumeric(p.propertyValueType)) continue;
+      if (!canEase(p)) continue;
       var starts = segmentStarts(p);
       if (!starts.length) continue;
       var a = starts[0];
@@ -214,5 +265,5 @@ var antik = (function () {
     return fail(props.length ? "noPairs" : "noKeys");
   }
 
-  return { apply: apply, read: read, version: "0.1.0" };
+  return { apply: apply, read: read, version: "0.2.0" };
 })();

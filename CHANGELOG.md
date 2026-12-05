@@ -2,6 +2,24 @@
 
 All notable changes to Antik. Newest first.
 
+## 0.2.0 (2026-12-05): Logo, paths and colours, bug hunt
+
+**Added**
+- The Antik logo: an "A" drawn as an ease-in-out curve with a Bezier handle as its crossbar. Used in the panel header, the panel icons, the website (favicon, nav, footer, share image) and the README banner (`assets/logo.svg`, `tools/build-icons.ps1`).
+- Curves on **mask paths and shape layer paths** (apply and read). Before, they were skipped.
+- Compact panels show a curve's name in the header while you hover its tile.
+- `tools/ae-edge-test.jsx`: 18 edge cases (colours, paths, sliders, 3D position, separate dimensions, hold keys, two layers, undo ...).
+
+**Fixed**
+- Colour properties got the wrong curve (up to 44 % off): AE measures colour speed as the RGBA distance in 0-255 steps. Now exact.
+- Sliders and other properties with huge limits asked "clamp or skip" on every overshoot. Antik now only asks when the curve really leaves the limits (opacity 20 → 60 with Back Out no longer asks).
+- Clicking a preset and then Apply (or Auto-apply) within the morph animation applied a half-morphed curve; undo could also restore one. Antik now always uses the curve you chose.
+- Auto-apply asked "clamp or skip" again on every change; it now reuses your answer for the session.
+- Toasts wrapped into two lines in narrow panels.
+- Narrow but tall panels hid the whole library; they now keep it (compact). Very narrow panels put the numbers on their own line instead of overlapping the buttons.
+- Importing a file that isn't a Collection could stop the import with a script error.
+- The graph no longer rebuilds its grid 60 times a second while idle.
+
 ## 0.1.0 (2026-12-05): First preview
 
 **Added**

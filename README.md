@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-B6A6F0?style=flat-square&labelColor=18181B">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.2.0-B6A6F0?style=flat-square&labelColor=18181B">
   <img alt="After Effects" src="https://img.shields.io/badge/After%20Effects-2024%2B-B6A6F0?style=flat-square&labelColor=18181B">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-tested-B6A6F0?style=flat-square&labelColor=18181B">
   <img alt="macOS" src="https://img.shields.io/badge/macOS-untested-8E8A83?style=flat-square&labelColor=18181B">
@@ -143,7 +143,9 @@ A curve is stored like CSS `cubic-bezier(x1, y1, x2, y2)`. For a move from keyfr
 - **outgoing ease of A:** influence = `x1 · 100 %`, speed = `y1 / x1 · avg`
 - **incoming ease of B:** influence = `(1 − x2) · 100 %`, speed = `(1 − y2) / (1 − x2) · avg`
 
-Each dimension gets its own average speed; spatial properties use the length of the move. Reading a curve back is the same calculation in reverse.
+Each dimension gets its own average speed; spatial properties use the length of the move, colours the RGBA distance in 0–255 steps, and mask or shape paths a speed of "one move per segment". Reading a curve back is the same calculation in reverse.
+
+Works on: any numeric property (opacity, rotation, scale, position, 3D, separate dimensions, effect sliders, colours) and mask / shape layer paths. Skipped: things without a curve, such as Source Text. The edge cases are covered by [`tools/ae-edge-test.jsx`](tools/ae-edge-test.jsx).
 
 **Tested in After Effects 2026 (26.2.1, Windows):** 8 curves on opacity, rotation and position, sampled at 9 points each. AE's real values matched the curve within **0.001 %** of the move, and every curve read back exactly. The test script is in [`tools/ae-test.jsx`](tools/ae-test.jsx), so you can run it yourself (File › Scripts › Run Script File).
 
@@ -154,8 +156,10 @@ extension/            the panel that gets installed
   CSXS/manifest.xml   CEP manifest (AE 2024+, min size 200 × 260 px)
   client/             panel UI: index.html, css/antik.css, js/curve.js, js/bridge.js, js/app.js
   host/antik.jsx      ExtendScript: apply and read curves inside After Effects
+  icons/              panel icons (PNG, built from the logo)
+assets/               logo.svg, logo-mark.svg, banner.svg, social-preview.png
 docs/                 website (GitHub Pages) and live demo
-tools/                build-standalone.ps1 (one-file demo), ae-test.jsx (formula test)
+tools/                build-standalone.ps1 (one-file demo), build-icons.ps1 (PNG icons), ae-test.jsx (formula test)
 install.*             installers for Windows (.cmd/.ps1) and macOS (.sh)
 ```
 
@@ -187,7 +191,9 @@ I always wanted to build something of my own. With the help of AI (**Claude by A
 
 <br clear="left">
 
-**Socials:** [YouTube](https://www.youtube.com/@exyzua) · [TikTok](https://www.tiktok.com/@exyzua) · [Instagram](https://www.instagram.com/exyzua/) · [Payhip](https://payhip.com/exyzua) · [Linktree](https://linktr.ee/exyzua) · Discord: `bxldia` · I also run a gaming channel under a different name.
+**Socials:** [YouTube](https://www.youtube.com/@exyzua) · [TikTok](https://www.tiktok.com/@exyzua) · [Instagram](https://www.instagram.com/exyzua/) · [Payhip](https://payhip.com/exyzua) · [Linktree](https://linktr.ee/exyzua) · Discord: `bxldia`
+
+**Gaming** (as **Beldia**): [guns.lol/beldia](https://guns.lol/beldia) · [X @Bxldia](https://x.com/Bxldia)
 
 ## License
 

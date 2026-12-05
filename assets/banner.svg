@@ -49,7 +49,15 @@
   </g>
 
   <!-- text -->
-  <text x="96" y="168" class="t" font-size="96" font-weight="600" letter-spacing="10" fill="#B6A6F0">Antik</text>
+  <g transform="translate(100 86) scale(1.3125)">
+    <rect width="64" height="64" rx="16" fill="#18181B"/>
+    <rect x=".5" y=".5" width="63" height="63" rx="15.5" fill="none" stroke="#FFFFFF" stroke-opacity=".08"/>
+    <path d="M12 50C28 50 24 14 32 14S36 50 52 50" fill="none" stroke="#B6A6F0" stroke-width="5" stroke-linecap="round"/>
+    <path d="M21 38H43" stroke="#B6A6F0" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="21" cy="38" r="3.4" fill="#ECE8E1"/>
+    <circle cx="43" cy="38" r="3.4" fill="#ECE8E1"/>
+  </g>
+  <text x="208" y="164" class="t" font-size="88" font-weight="600" letter-spacing="10" fill="#B6A6F0">Antik</text>
   <text x="100" y="226" class="t" font-size="28" fill="#ECE8E1">The free graph editor for After Effects.</text>
   <text x="100" y="266" class="t" font-size="20" fill="#8E8A83">Shape a curve, save it, apply it with one click.</text>
   <g class="t" font-size="15" fill="#B6A6F0">

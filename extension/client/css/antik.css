@@ -91,7 +91,14 @@ button { font: inherit; color: inherit; }
   letter-spacing: 0.12em;
   color: var(--lav);
   margin-left: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
+.mark .logo { flex: none; display: block; }
+.name.peek { color: var(--lav); }
+.ak.mini .mark .wm { display: none; }
+.ak.tiny .mark { display: none; }
 .arr {
   display: none;
   background: none;
@@ -196,6 +203,9 @@ button { font: inherit; color: inherit; }
 .nums { gap: 6px; }
 .ak.mini .nums, .ak.compact .nums { font-size: 11px; padding: 0 2px; gap: 4px; }
 .nums .over { color: var(--lav); }
+/* Very narrow panels: the numbers get their own line, Read and Save sit below on the right */
+.ak.tiny .row { flex-wrap: wrap; height: auto; row-gap: 2px; justify-content: flex-end; }
+.ak.tiny .nums { flex: 1 0 100%; }
 .numin {
   display: none;
   flex: 1;
@@ -386,8 +396,12 @@ button { font: inherit; color: inherit; }
 .toast {
   position: absolute;
   z-index: 30;
-  left: 50%;
+  /* left/right + auto margins instead of left: 50%, so the toast may use the full panel width before it wraps */
+  left: 14px;
+  right: 14px;
   bottom: 14px;
+  margin: 0 auto;
+  width: max-content;
   max-width: calc(100% - 28px);
   display: flex;
   align-items: center;
@@ -399,11 +413,11 @@ button { font: inherit; color: inherit; }
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
   font-size: 12px;
   opacity: 0;
-  transform: translate(-50%, 8px);
+  transform: translateY(8px);
   pointer-events: none;
   transition: opacity 0.2s, transform 0.25s var(--ease);
 }
-.toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast.on { opacity: 1; transform: none; pointer-events: auto; }
 .toast.warn #ttext { color: #F0B2A8; }
 .toast button { display: none; background: none; border: none; color: var(--lav); font-weight: 500; cursor: pointer; padding: 0; }
 .toast.act button { display: block; }
