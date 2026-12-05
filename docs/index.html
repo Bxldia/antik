@@ -111,6 +111,7 @@
     .pane.on { display: block; }
     .note { margin-top: 20px; padding: 16px 18px; border-left: 3px solid var(--lav); background: rgba(182,166,240,.06); border-radius: 0 10px 10px 0; color: var(--soft); font-size: 14px; }
     .note b { color: var(--text); }
+    .note code { font-size: 12.5px; color: var(--text); word-break: break-all; }
 
     .faq details { border-bottom: 1px solid var(--hair); padding: 18px 0; }
     .faq summary { cursor: pointer; font-weight: 500; font-size: 17px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
@@ -278,13 +279,12 @@
       <div class="reveal">
         <div class="k">Install</div>
         <h2>Installed in under a minute.</h2>
-        <p class="sub">No ZXP installer, no admin rights. One command or one double-click.</p>
+        <p class="sub">No ZXP installer, no admin rights. One line to paste.</p>
       </div>
       <div class="reveal">
         <div class="tabs" role="tablist">
           <button class="on" data-p="win" role="tab">Windows</button>
           <button data-p="mac" role="tab">macOS</button>
-          <button data-p="manual" role="tab">Manual</button>
         </div>
 
         <div class="pane on" id="p-win">
@@ -303,7 +303,7 @@
               <p>Restart After Effects, then <b>Window &rsaquo; Extensions &rsaquo; Antik</b>.</p>
             </div>
           </div>
-          <div class="note"><b>Prefer clicking?</b> <a href="https://github.com/Bxldia/antik/archive/refs/heads/main.zip">Download the ZIP</a>, unzip it and double-click <b>install.cmd</b>. To remove Antik, double-click <b>uninstall.cmd</b>.</div>
+          <div class="note"><b>Update:</b> paste the same line again, your Collection stays. <b>Remove:</b> close After Effects and paste <code>Remove-Item -Recurse -Force "$env:APPDATA\Adobe\CEP\extensions\antik"</code></div>
         </div>
 
         <div class="pane" id="p-mac">
@@ -322,24 +322,7 @@
               <p>Restart After Effects, then <b>Window &rsaquo; Extensions &rsaquo; Antik</b>.</p>
             </div>
           </div>
-          <div class="note"><b>Mac is not tested yet.</b> The code is written Mac-ready, but nobody has run it on a Mac so far. If you try it, please <a href="https://github.com/Bxldia/antik/issues/new?template=mac_test.md">tell us how it went</a>.</div>
-        </div>
-
-        <div class="pane" id="p-manual">
-          <div class="steps">
-            <div class="step">
-              <h3>Copy the folder</h3>
-              <p>Copy the <b>extension</b> folder from the ZIP to<br><code>%APPDATA%\Adobe\CEP\extensions\antik</code><br>(Mac: <code>~/Library/Application Support/Adobe/CEP/extensions/antik</code>).</p>
-            </div>
-            <div class="step">
-              <h3>Allow unsigned panels</h3>
-              <p>Windows: in the registry key <code>HKCU\Software\Adobe\CSXS.11</code> (and .12) add the string <code>PlayerDebugMode</code> = <code>1</code>.<br>Mac: <code>defaults write com.adobe.CSXS.12 PlayerDebugMode 1</code></p>
-            </div>
-            <div class="step">
-              <h3>Open it in AE</h3>
-              <p>Restart After Effects, then <b>Window &rsaquo; Extensions &rsaquo; Antik</b>.</p>
-            </div>
-          </div>
+          <div class="note"><b>Mac is not tested yet.</b> The code is written Mac-ready, but nobody has run it on a Mac so far. If you try it, please <a href="https://github.com/Bxldia/antik/issues/new?template=mac_test.md">tell us how it went</a>. <b>Remove:</b> <code>rm -rf ~/Library/Application\ Support/Adobe/CEP/extensions/antik</code></div>
         </div>
       </div>
     </div>

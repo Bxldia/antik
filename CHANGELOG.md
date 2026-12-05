@@ -7,6 +7,10 @@ All notable changes to Antik. Newest first.
 **Removed**
 - The debug port file (`.debug`) is no longer installed with the panel; it was only needed for development.
 - Duplicate images and extra files in the repository (`assets/`, `CONTRIBUTING.md`, the idea template). README images now live in `docs/`.
+- One way to install (paste one line) and one way to uninstall (paste one line that deletes the panel folder): `install.cmd`, `uninstall.cmd`, `uninstall.ps1` and `uninstall.sh` are gone, and so is the manual install guide.
+
+**Changed**
+- Sharp panel picture in the README (`docs/panel.png`, 3× resolution) instead of the small, blurry screenshot.
 
 ## 0.4.1 (2026-12-05): Reduce animations fix
 

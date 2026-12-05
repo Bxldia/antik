@@ -1,15 +1,13 @@
 <#
   Antik installer for Windows.
 
-  Two ways to run it:
-    1. Download the ZIP from GitHub, unzip it, double-click "install.cmd".
-    2. Or paste this into PowerShell:
-       irm https://raw.githubusercontent.com/Bxldia/antik/main/install.ps1 | iex
+  Paste this into PowerShell:
+    irm https://raw.githubusercontent.com/Bxldia/antik/main/install.ps1 | iex
 
   What it does (nothing else):
     - copies the Antik panel to %APPDATA%\Adobe\CEP\extensions\antik
     - allows unsigned panels for your user (HKCU\Software\Adobe\CSXS.9 to .16, PlayerDebugMode = 1)
-  No admin rights needed. Undo everything with uninstall.cmd.
+  No admin rights needed. To uninstall, delete the folder above (see README).
 #>
 $ErrorActionPreference = "Stop"
 $Owner = "Bxldia"

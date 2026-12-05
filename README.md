@@ -29,8 +29,8 @@
 After Effects' own graph editor is slow for fast work: speed and influence are hard to read, and the same favorite curves get dragged by hand again and again. The good curve tools cost money; the free ones work but look plain. Antik is one tool, done really well: a pure graph editor whose main feature is that it looks and feels good.
 
 <p align="center">
-  <img src="docs/in-after-effects.jpg" alt="The Antik panel docked in After Effects 2026" width="300">
-  <br><sub>Antik running in After Effects 2026</sub>
+  <img src="docs/panel.png" alt="The Antik panel" width="300">
+  <br><sub>The Antik panel</sub>
 </p>
 
 ## Features
@@ -53,24 +53,15 @@ After Effects' own graph editor is slow for fast work: speed and influence are h
 
 ## Install
 
-You need **After Effects 2024 or newer**. No admin rights, no ZXP installer, no account.
+You need **After Effects 2024 or newer**. No admin rights, no ZXP installer, no account. Paste one line, then restart After Effects and open **Window › Extensions › Antik**.
 
-### Windows (one line)
-
-Open **PowerShell** (press <kbd>Win</kbd>, type `PowerShell`, press <kbd>Enter</kbd>) and paste:
+**Windows:** open **PowerShell** (press <kbd>Win</kbd>, type `PowerShell`, press <kbd>Enter</kbd>) and paste:
 
 ```powershell
 irm https://raw.githubusercontent.com/Bxldia/antik/main/install.ps1 | iex
 ```
 
-### Windows (double-click)
-
-1. [Download the ZIP](https://github.com/Bxldia/antik/archive/refs/heads/main.zip) and unzip it.
-2. Double-click **`install.cmd`**.
-
-### macOS (one line)
-
-Open **Terminal** and paste:
+**macOS:** open **Terminal** and paste:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Bxldia/antik/main/install.sh | bash
@@ -79,9 +70,7 @@ curl -fsSL https://raw.githubusercontent.com/Bxldia/antik/main/install.sh | bash
 > [!WARNING]
 > **macOS is not tested yet.** The code is written to be Mac-ready, but nobody has run it on a Mac so far. If you try it, please [report how it went](https://github.com/Bxldia/antik/issues/new?template=mac_test.md).
 
-### Then
-
-Restart After Effects and open **Window › Extensions › Antik**. Dock it wherever you like.
+**Update:** paste the same line again. Your Collection and settings are kept.
 
 <details>
 <summary><b>What the installer does</b></summary>
@@ -95,23 +84,17 @@ Step 2 is needed because Antik isn't shipped as a signed ZXP yet; After Effects 
 
 </details>
 
-<details>
-<summary><b>Manual install</b></summary>
+### Uninstall
 
-1. Copy the `extension` folder from the ZIP to the folder above and rename it to `antik`.
-2. Windows: in `regedit`, open `HKEY_CURRENT_USER\Software\Adobe\CSXS.12` (and `CSXS.11`), add a **String** value `PlayerDebugMode` with the value `1`.
-   macOS: `defaults write com.adobe.CSXS.12 PlayerDebugMode 1` (and `.11`).
-3. Restart After Effects.
+Close After Effects and paste one line. It deletes the panel folder; your Collection stays in `%APPDATA%\Antik` / `~/Library/Application Support/Antik` (delete that folder too if you want it gone).
 
-</details>
+```powershell
+Remove-Item -Recurse -Force "$env:APPDATA\Adobe\CEP\extensions\antik"
+```
 
-<details>
-<summary><b>Update and uninstall</b></summary>
-
-- **Update:** run the installer again. Your Collection and settings are kept.
-- **Uninstall:** double-click `uninstall.cmd` (Windows) or run `uninstall.sh` (macOS). Your Collection stays in `%APPDATA%\Antik` / `~/Library/Application Support/Antik` unless you pass `-RemoveData` / `--remove-data`.
-
-</details>
+```bash
+rm -rf ~/Library/Application\ Support/Adobe/CEP/extensions/antik
+```
 
 ## How to use
 
@@ -159,12 +142,12 @@ extension/            the panel that gets installed
   icons/              panel icons
 docs/                 website, live demo and the images of this README
 tools/                build-standalone.ps1 (live demo), build-icons.ps1 (icons), ae-test.jsx and ae-edge-test.jsx (tests in AE)
-install.* uninstall.* installers for Windows (.cmd/.ps1) and macOS (.sh)
+install.ps1 / .sh     installers for Windows and macOS
 ```
 
 ## Development
 
-1. Clone the repo and run `install.cmd`.
+1. Clone the repo and run `powershell -ExecutionPolicy Bypass -File install.ps1` (it installs the files next to it).
 2. After changing files: close and reopen the panel (UI) or restart AE (host script).
 3. Rebuild the live demo: `powershell -ExecutionPolicy Bypass -File tools\build-standalone.ps1`.
 4. To debug, add a `.debug` file to `extension/` with port 8098 for the extension `com.exyzua.antik.panel` ([Adobe's guide](https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_12.x/Documentation/CEP%2012%20HTML%20Extension%20Cookbook.md#remote-debugging)), then open `http://localhost:8098`. It's ignored by git, so it never ships.
