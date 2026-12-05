@@ -297,14 +297,12 @@
       $("nums").innerHTML = '<span class="src">' + (src ? esc(src) + " &middot; " + F.n() + " keys" : "Example keys") + "</span>";
       $("nums").title = src ? "The graph shows your keyframes. Select others and press Read or Apply." : "Select 4 keyframes in a row in AE, then press Read.";
       $("nm").textContent = setOpen ? "Settings" : F.name();
-      $("k4").textContent = F.n();
       var id = "4:" + F.presetId();
       var ts = document.querySelectorAll(".tile");
       for (var j = 0; j < ts.length; j++) ts[j].classList.toggle("on", ts[j].dataset.k === id);
       return;
     }
     $("nums").title = "Click to type values";
-    $("k4").textContent = "4";
     $("nums").innerHTML = c.map(function (v, i) {
       var over = i % 2 === 1 && (v > 1.001 || v < -0.001);
       return '<span class="' + (over ? "over" : "") + '">' + v.toFixed(2) + "</span>";

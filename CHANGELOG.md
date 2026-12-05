@@ -12,6 +12,7 @@ All notable changes to Antik. Newest first.
 
 **Fixed**
 - The background photo was not shown again after reopening the panel or restarting After Effects (the saved file was read back with line breaks).
+- The **4** switch showed "3" when 3 keys were selected; it now always says 4 (the key count is in the number row).
 - The knob of the settings sliders stuck out of its track at 100 % and was cut off.
 
 **Not yet**

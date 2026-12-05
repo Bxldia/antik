@@ -521,7 +521,7 @@ button { font: inherit; color: inherit; }
         <button class="arr" id="next" aria-label="Next curve">&#8250;</button>
         <div class="kmode" role="group" aria-label="Keyframes">
           <button id="k2" class="on" title="Curve between 2 keyframes">2</button>
-          <button id="k4" title="One curve across 4 keyframes (3 to 8 work)">4</button>
+          <button id="k4" title="4-key mode: one curve across several keyframes in a row (3 to 8), e.g. zoom in, hold, zoom out">4</button>
         </div>
         <span class="mark"><svg class="logo" viewBox="8 10 48 44" width="15" height="14" aria-hidden="true"><path d="M12 50C28 50 24 14 32 14S36 50 52 50" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><path d="M21 38H43" stroke="currentColor" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/><circle cx="21" cy="38" r="4" fill="#ECE8E1"/><circle cx="43" cy="38" r="4" fill="#ECE8E1"/></svg><span class="wm">Antik</span></span>
         <button class="gear" id="gear" aria-label="Settings" title="Settings">
@@ -1746,14 +1746,12 @@ button { font: inherit; color: inherit; }
       $("nums").innerHTML = '<span class="src">' + (src ? esc(src) + " &middot; " + F.n() + " keys" : "Example keys") + "</span>";
       $("nums").title = src ? "The graph shows your keyframes. Select others and press Read or Apply." : "Select 4 keyframes in a row in AE, then press Read.";
       $("nm").textContent = setOpen ? "Settings" : F.name();
-      $("k4").textContent = F.n();
       var id = "4:" + F.presetId();
       var ts = document.querySelectorAll(".tile");
       for (var j = 0; j < ts.length; j++) ts[j].classList.toggle("on", ts[j].dataset.k === id);
       return;
     }
     $("nums").title = "Click to type values";
-    $("k4").textContent = "4";
     $("nums").innerHTML = c.map(function (v, i) {
       var over = i % 2 === 1 && (v > 1.001 || v < -0.001);
       return '<span class="' + (over ? "over" : "") + '">' + v.toFixed(2) + "</span>";
