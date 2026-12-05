@@ -183,7 +183,7 @@ install.*             installers for Windows (.cmd/.ps1) and macOS (.sh)
 
 ## About me
 
-<img src="https://github.com/Bxldia.png?size=200" alt="Bel" width="96" align="left" style="border-radius:50%; margin-right:16px">
+<img src="assets/bel.jpg" alt="Bel" width="96" align="left" style="border-radius:50%; margin-right:16px">
 
 **Hey, I'm Bel** (exyzua), an AMV editor. I've been editing for many years, and with every edit I try to get a little better. Along the way, different extensions have helped me simplify my workflow.
 

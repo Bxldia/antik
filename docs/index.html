@@ -80,6 +80,8 @@
     .frame .tab { height: 30px; flex: none; display: flex; align-items: center; padding: 0 12px; background: #1D1D1D; border-bottom: 1px solid #2F2F2F; font-size: 12px; color: #C8C8C8; gap: 6px; }
     .frame .tab b { font-weight: 500; color: #E6E6E6; }
     .frame iframe { flex: 1; width: 100%; border: 0; }
+    .frame .pop { margin-left: auto; margin-right: 6px; color: #8F8F8F; font-size: 11px; text-decoration: none; transition: color .15s; }
+    .frame .pop:hover { color: var(--lav); }
     .tips { display: grid; gap: 10px; }
     .tip { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid var(--hair); border-radius: 12px; background: rgba(32,32,36,.6); font-size: 14px; color: var(--soft); }
     .tip b { color: var(--text); font-weight: 500; }
@@ -245,8 +247,8 @@
       </div>
       <div class="demo reveal">
         <div class="frame">
-          <div class="tab"><b>Antik</b><span style="margin-left:auto;color:#8F8F8F">&equiv;</span></div>
-          <iframe src="demo.html" title="Antik live demo" loading="lazy"></iframe>
+          <div class="tab"><b>Antik</b><a class="pop" href="demo.html" target="_blank" rel="noopener">Open in its own tab &#8599;</a><span style="color:#8F8F8F">&equiv;</span></div>
+          <iframe src="demo.html" title="Antik live demo"></iframe>
         </div>
         <div class="tips">
           <div class="tip"><span>&#9679;</span><span><b>Drag a handle.</b> Past 1 or below 0 it sticks first; keep pulling to overshoot, or hold <kbd>Alt</kbd>.</span></div>
@@ -361,7 +363,7 @@
     <div class="wrap reveal">
       <div class="k">About</div>
       <div class="about">
-        <div class="avatar"><img src="https://github.com/Bxldia.png?size=400" alt="Bel (exyzua)" width="168" height="168" loading="lazy"></div>
+        <div class="avatar"><img src="bel.jpg" alt="Bel (exyzua)" width="168" height="168"></div>
         <div>
           <h3>Hey, I'm <span>Bel</span>.</h3>
           <div class="role">AMV editor &middot; exyzua &middot; creator of Antik</div>
