@@ -11,3 +11,6 @@ desktop.ini
 dist/
 *.zxp
 *.p12
+
+# Local debug port for the panel (developers only, never shipped)
+extension/.debug

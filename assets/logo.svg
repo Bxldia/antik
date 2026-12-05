@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Antik logo">
-  <rect width="64" height="64" rx="16" fill="#18181B"/>
-  <rect x=".5" y=".5" width="63" height="63" rx="15.5" fill="none" stroke="#FFFFFF" stroke-opacity=".08"/>
-  <path d="M12 50C28 50 24 14 32 14S36 50 52 50" fill="none" stroke="#B6A6F0" stroke-width="5" stroke-linecap="round"/>
-  <path d="M21 38H43" stroke="#B6A6F0" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="21" cy="38" r="3.4" fill="#ECE8E1"/>
-  <circle cx="43" cy="38" r="3.4" fill="#ECE8E1"/>
-</svg>

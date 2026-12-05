@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Antik: the free graph editor for After Effects" width="100%">
+  <img src="docs/banner.svg" alt="Antik: the free graph editor for After Effects" width="100%">
 </p>
 
 <p align="center">
@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.4.1-B6A6F0?style=flat-square&labelColor=18181B">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.4.2-B6A6F0?style=flat-square&labelColor=18181B">
   <img alt="After Effects" src="https://img.shields.io/badge/After%20Effects-2024%2B-B6A6F0?style=flat-square&labelColor=18181B">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-tested-B6A6F0?style=flat-square&labelColor=18181B">
   <img alt="macOS" src="https://img.shields.io/badge/macOS-untested-8E8A83?style=flat-square&labelColor=18181B">
@@ -29,7 +29,7 @@
 After Effects' own graph editor is slow for fast work: speed and influence are hard to read, and the same favorite curves get dragged by hand again and again. The good curve tools cost money; the free ones work but look plain. Antik is one tool, done really well: a pure graph editor whose main feature is that it looks and feels good.
 
 <p align="center">
-  <img src="assets/in-after-effects.jpg" alt="The Antik panel docked in After Effects 2026" width="300">
+  <img src="docs/in-after-effects.jpg" alt="The Antik panel docked in After Effects 2026" width="300">
   <br><sub>Antik running in After Effects 2026</sub>
 </p>
 
@@ -153,24 +153,23 @@ Works on: any numeric property (opacity, rotation, scale, position, 3D, separate
 
 ```
 extension/            the panel that gets installed
-  CSXS/manifest.xml   CEP manifest (AE 2024+, min size 200 × 260 px)
-  client/             panel UI: index.html, css/antik.css, js/curve.js, js/bridge.js, js/app.js
+  CSXS/manifest.xml   CEP manifest (AE 2024+)
+  client/             panel UI: index.html, css/antik.css, js/curve.js (maths), js/bridge.js, js/app.js
   host/antik.jsx      ExtendScript: apply and read curves inside After Effects
-  icons/              panel icons (PNG, built from the logo)
-assets/               logo.svg, logo-mark.svg, banner.svg, social-preview.png
-docs/                 website (GitHub Pages) and live demo
-tools/                build-standalone.ps1 (one-file demo), build-icons.ps1 (PNG icons), ae-test.jsx (formula test)
-install.*             installers for Windows (.cmd/.ps1) and macOS (.sh)
+  icons/              panel icons
+docs/                 website, live demo and the images of this README
+tools/                build-standalone.ps1 (live demo), build-icons.ps1 (icons), ae-test.jsx and ae-edge-test.jsx (tests in AE)
+install.* uninstall.* installers for Windows (.cmd/.ps1) and macOS (.sh)
 ```
 
 ## Development
 
-1. Clone the repo and run `install.cmd` (or copy `extension` into the CEP folder yourself, or link it there).
-2. Open the panel in AE. While it's open, visit `http://localhost:8098` in Chrome to debug it (see `extension/.debug`).
-3. After changing files: close and reopen the panel (UI) or restart AE (host script).
-4. To update the live demo: `powershell -ExecutionPolicy Bypass -File tools\build-standalone.ps1`.
+1. Clone the repo and run `install.cmd`.
+2. After changing files: close and reopen the panel (UI) or restart AE (host script).
+3. Rebuild the live demo: `powershell -ExecutionPolicy Bypass -File tools\build-standalone.ps1`.
+4. To debug, add a `.debug` file to `extension/` with port 8098 for the extension `com.exyzua.antik.panel` ([Adobe's guide](https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_12.x/Documentation/CEP%2012%20HTML%20Extension%20Cookbook.md#remote-debugging)), then open `http://localhost:8098`. It's ignored by git, so it never ships.
 
-`client/js/curve.js` has no After Effects or browser dependencies; all the maths lives there. Bug reports and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Antik is small on purpose: new things must fit on screen without making it busier, work with *Reduce animations*, and work on Mac too (Cmd / Option, paths with `/`). `host/antik.jsx` is ES3 (no `JSON`, no nested `?:`). Bug reports and pull requests are welcome.
 
 ## Roadmap
 
@@ -179,11 +178,10 @@ install.*             installers for Windows (.cmd/.ps1) and macOS (.sh)
 - [ ] Test on macOS (help wanted)
 - [ ] Signed ZXP package
 - [ ] Bundled Inter typeface
-- [ ] v2 ideas: curves with more than two points, apply as expression, search in long Collections
 
 ## About me
 
-<img src="assets/bel.jpg" alt="Bel" width="96" align="left" style="border-radius:50%; margin-right:16px">
+<img src="docs/bel.jpg" alt="Bel" width="96" align="left" style="border-radius:50%; margin-right:16px">
 
 **Hey, I'm Bel** (exyzua), an AMV editor. I've been editing for many years, and with every edit I try to get a little better. Along the way, different extensions have helped me simplify my workflow.
 

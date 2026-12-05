@@ -1,6 +1,6 @@
-# Renders the Antik logo (same geometry as assets/logo.svg, 64 x 64 units) to PNG files.
+# Renders the Antik logo (same geometry as docs/logo.svg, 64 x 64 units) to PNG files.
 # Usage: powershell -ExecutionPolicy Bypass -File tools\build-icons.ps1
-# Output: extension/icons/*.png (CEP panel icons), docs/apple-touch-icon.png, docs/og.png, assets/social-preview.png
+# Output: extension/icons/*.png (CEP panel icons), docs/apple-touch-icon.png, docs/og.png (share image, also the GitHub social preview)
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path -Parent $PSScriptRoot
 
@@ -71,7 +71,7 @@ $g.Clear($tile); Draw-Logo $g 0 0 (180 / 64) $false $lav
 Save-Png $bmp "docs\apple-touch-icon.png"; $g.Dispose(); $bmp.Dispose()
 
 # Social preview 1280 x 640 (GitHub social preview and og:image)
-foreach ($rel in @("assets\social-preview.png", "docs\og.png")) {
+foreach ($rel in @("docs\og.png")) {
   $bmp, $g = New-Canvas 1280 640
   $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.Point 0, 0), (New-Object System.Drawing.Point 1280, 640), ([System.Drawing.Color]::FromArgb(255, 28, 27, 33)), ([System.Drawing.Color]::FromArgb(255, 20, 20, 22))
   $g.FillRectangle($bg, 0, 0, 1280, 640)
