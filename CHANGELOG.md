@@ -2,6 +2,11 @@
 
 All notable changes to Antik. Newest first.
 
+## 0.4.1 (2026-12-05): Reduce animations fix
+
+**Fixed**
+- *Reduce animations* seemed to do nothing: the preview dot kept running along the curve. It is now hidden while the switch is on (morphs, tile lifts, the Apply streak and the opening animation were already off).
+
 ## 0.4.0 (2026-12-05): 4-key mode removed
 
 **Removed**

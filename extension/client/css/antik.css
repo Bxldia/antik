@@ -460,3 +460,4 @@ button { font: inherit; color: inherit; }
   transition-property: opacity, color, background-color, border-color !important;
 }
 .ak.reduce .tile:hover { transform: none; }
+.ak.reduce #dot { display: none; }

@@ -467,6 +467,7 @@ button { font: inherit; color: inherit; }
   transition-property: opacity, color, background-color, border-color !important;
 }
 .ak.reduce .tile:hover { transform: none; }
+.ak.reduce #dot { display: none; }
 </style>
 </head>
 <body>
@@ -1079,7 +1080,11 @@ button { font: inherit; color: inherit; }
       attrs($(h[2]), { x1: px(h[4]), y1: py(h[4]), x2: X2, y2: Y2 });
     });
 
-    /* Preview dot: runs along the curve at the curve's pace, then rests */
+    /* Preview dot: runs along the curve at the curve's pace, then rests (hidden with Reduce animations) */
+    if (settings.reduce) {
+      requestAnimationFrame(frame);
+      return;
+    }
     var s = C.paramAt(c, Math.min((now % 1800) / 1300, 1));
     var p = C.point(c, s);
     attrs($("dot"), { cx: px(p.x), cy: py(p.y), r: 3.5 * k });
