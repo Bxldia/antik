@@ -144,6 +144,26 @@
     .ph i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--lav); left: 0; box-shadow: 0 0 12px var(--lav); }
     .ph i::before { content: ""; position: absolute; top: 0; left: -6px; width: 13px; height: 16px; background: var(--lav); clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); }
 
+    /* Why Antik */
+    .why { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .why > div { padding: 28px 28px 30px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transition: background .3s; }
+    .why > div:hover { background: rgba(182,166,240,.04); }
+    .why .n { font: 400 54px/1 var(--serif); color: var(--lav); font-style: italic; }
+    .why h3 { margin: 14px 0 8px; font-size: 18px; font-weight: 500; }
+    .why p { margin: 0; color: var(--soft); font-size: 15px; }
+    .cmp { margin-top: 56px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: rgba(27,27,30,.6); }
+    .cmp table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    .cmp th, .cmp td { padding: 14px 18px; text-align: left; border-top: 1px solid var(--line); vertical-align: top; }
+    .cmp thead th { border-top: 0; font: 500 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: #161618; }
+    .cmp thead th.a { color: var(--lav); }
+    .cmp tbody th { font-weight: 400; color: var(--soft); width: 30%; }
+    .cmp td { color: var(--muted); width: 23%; }
+    .cmp td.a { color: var(--text); background: rgba(182,166,240,.06); }
+    .cmp td.a::before { content: "\2713"; color: var(--lav); margin-right: 8px; }
+    .cmp tbody tr:hover th, .cmp tbody tr:hover td { background-color: rgba(255,255,255,.02); }
+    .honest { margin: 18px 0 0; font: 12.5px/1.7 var(--mono); color: var(--muted); max-width: 760px; }
+    .honest b { color: var(--soft); font-weight: 400; }
+
     /* Demo */
     .demo { display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: start; }
     .frame { border-radius: 12px; overflow: hidden; border: 1px solid #2F2F2F; background: #232323; box-shadow: 0 40px 100px -40px rgba(0,0,0,.8); resize: both; width: 100%; height: 580px; min-width: 220px; min-height: 280px; max-width: 100%; display: flex; flex-direction: column; }
@@ -257,6 +277,9 @@
       .tl-row .tr, .tl-head .ticks, .ph { display: none; }
       .nm { border-right: 0; }
       .ess { grid-template-columns: repeat(2, 1fr); }
+      .why { grid-template-columns: 1fr 1fr; }
+      .cmp { overflow-x: auto; }
+      .cmp table { min-width: 620px; }
       .after { grid-template-columns: 1fr; }
       .about { grid-template-columns: 1fr; gap: 32px; }
       .endcard { grid-template-columns: repeat(2, 1fr); grid-auto-rows: auto; }
@@ -277,6 +300,8 @@
       .faq summary { grid-template-columns: 40px 1fr 24px; font-size: 17px; }
       .faq details p { margin-left: 40px; }
       .endcard, .gaming { grid-template-columns: 1fr; }
+      .why { grid-template-columns: 1fr; }
+      .why > div { padding: 22px 20px; }
       .s.wide, .s.yt, .gaming, .gaming .gl { grid-column: auto; }
       .pane { padding: 18px; font-size: 13px; }
     }
@@ -295,6 +320,7 @@
       <span class="tc" id="tc" title="Scroll timecode">00:00:00:00</span>
       <div class="links">
         <a href="#features">Features</a>
+        <a href="#why">Why Antik</a>
         <a href="#demo">Demo</a>
         <a href="#install">Install</a>
         <a href="#faq">FAQ</a>
@@ -392,6 +418,40 @@
         <div class="tl-row" style="--c:#F0A77F;--s:75%;--e:98%"><span class="num">06</span><div class="nm"><h3>Your background</h3><p>Pick a photo for the panel and set how visible and how blurred it is.</p></div><div class="tr"><span class="bar"></span><span class="kf" style="left:75%"></span><span class="kf" style="left:98%"></span></div></div>
         <div class="ph" aria-hidden="true"><i id="phead"></i></div>
       </div>
+    </div>
+  </section>
+
+  <section id="why">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="k"><b>00:00:11:10</b> Why Antik</div>
+        <h2>What Antik does <em>better.</em></h2>
+        <p class="sub">There are good curve tools for After Effects already. Some cost money, some are free but feel like a spreadsheet. Antik is built to be both: free and a joy to use.</p>
+      </div>
+      <div class="why reveal">
+        <div><span class="n">01</span><h3>Free, for real</h3><p>No license key, no account, no subscription, no email. The whole code is open source under MIT, so anyone can check what it does.</p></div>
+        <div><span class="n">02</span><h3>Installed in one line</h3><p>No ZXP installer, no admin rights, no Discord server to join. Updating is the same line again, and your Collection stays.</p></div>
+        <div><span class="n">03</span><h3>Proven exact</h3><p>The curve maths is checked against After Effects' own values: 18 edge cases, from colours and mask paths to 3D position. The test scripts are public.</p></div>
+        <div><span class="n">04</span><h3>Try it before you install</h3><p>The live demo on this page is the real panel, not a video. Drag, save and resize it right in your browser.</p></div>
+        <div><span class="n">05</span><h3>Made for editors</h3><p>Eight curves you actually use instead of eighty, one-click Apply, and a Collection for your favourites. Overshoot only asks when a value would really break a limit.</p></div>
+        <div><span class="n">06</span><h3>It feels good</h3><p>Morphing curves, the previous curve as a ghost, a layout that fits any dock size, and your own background photo. Calm when you work, alive when you shape.</p></div>
+      </div>
+      <div class="cmp reveal">
+        <table>
+          <thead><tr><th></th><th class="a">Antik</th><th>Paid curve tools</th><th>Other free tools</th></tr></thead>
+          <tbody>
+            <tr><th>Price</th><td class="a">Free, open source</td><td>about $30 or more</td><td>Free</td></tr>
+            <tr><th>Install</th><td class="a">One pasted line</td><td>Installer and license key</td><td>ZXP download, sometimes via Discord</td></tr>
+            <tr><th>Try before installing</th><td class="a">Live demo in the browser</td><td>Videos</td><td>Videos</td></tr>
+            <tr><th>Published accuracy tests</th><td class="a">18 edge cases, open</td><td>&ndash;</td><td>&ndash;</td></tr>
+            <tr><th>Overshoot on limited values</th><td class="a">Asks only when really needed</td><td>Usually a prompt</td><td>Mostly not handled</td></tr>
+            <tr><th>Previous curve as a ghost</th><td class="a">Yes</td><td>Some</td><td>&ndash;</td></tr>
+            <tr><th>Adapts to the panel size</th><td class="a">Wide, stacked, compact, tiny</td><td>Partly</td><td>&ndash;</td></tr>
+            <tr><th>Your own background photo</th><td class="a">Yes</td><td>&ndash;</td><td>&ndash;</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="honest reveal"><b>Honest note:</b> paid tools still have more pro features, like curves across many keyframes, expressions and handle locks. Antik leaves those out on purpose: one tool, done really well. Compared with the six tools Antik was built from, as of December 2026.</p>
     </div>
   </section>
 
