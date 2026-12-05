@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionList>
+  <Extension Id="com.exyzua.antik.panel">
+    <HostList>
+      <!-- Open http://localhost:8098 in Chrome while the panel is open to debug it -->
+      <Host Name="AEFT" Port="8098" />
+    </HostList>
+  </Extension>
+</ExtensionList>

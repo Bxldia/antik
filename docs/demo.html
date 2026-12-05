@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antik - live demo</title>
+  <style>
+/* Antik design system: see the vault note "Design System". Colors as variables, one accent (lavender). */
+:root {
+  --bg: #18181B;
+  --surface: #202024;
+  --raised: #2A2A2F;
+  --hair: rgba(255, 255, 255, 0.07);
+  --text: #ECE8E1;
+  --muted: #8E8A83;
+  --soft: #A39F98;
+  --lav: #B6A6F0;
+  --lav-hover: #CEC3F8;
+  --lav-glow: rgba(182, 166, 240, 0.35);
+  --on-lav: #1E1838;
+  --prev: rgba(236, 232, 225, 0.22);
+  --warn: #E06A5A;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: Inter, "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+button { font: inherit; color: inherit; }
+
+.ak {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font);
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Background photo, dark layer on top for readability */
+.bg {
+  position: absolute;
+  inset: -40px;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.5);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.wrap {
+  position: relative;
+  height: 100%;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Header: curve name left, wordmark and gear right */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  flex: none;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mark {
+  flex: none;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--lav);
+  margin-left: 4px;
+}
+.arr {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--soft);
+  font-size: 18px;
+  cursor: pointer;
+  width: 26px;
+  height: 28px;
+  flex: none;
+}
+.arr:hover { color: var(--lav); }
+.ak.mini .arr { display: block; }
+.ak.setopen .arr { display: none; }
+.gear {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.gear:hover, .gear.on { color: var(--lav); border-color: rgba(182, 166, 240, 0.35); }
+.gear svg { transition: transform 0.4s var(--ease); }
+.gear.on svg { transform: rotate(90deg); }
+
+/* Main view */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 16px;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: none;
+}
+.right {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 2px 2px 8px;
+}
+.right::-webkit-scrollbar { width: 6px; }
+.right::-webkit-scrollbar-thumb { background: var(--raised); border-radius: 3px; }
+.ak.stack .body, .ak.compact .body, .ak.mini .body { flex-direction: column; gap: 12px; }
+.ak.stack .left, .ak.compact .left, .ak.mini .left { width: 100%; }
+.ak.mini .right { display: none; }
+
+.card {
+  align-self: center;
+  background: linear-gradient(180deg, rgba(38, 38, 43, 0.86), rgba(32, 32, 36, 0.82));
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+#g { display: block; touch-action: none; }
+
+/* Graph */
+.grid-lines line { stroke: rgba(255, 255, 255, 0.05); vector-effect: non-scaling-stroke; }
+.edge { stroke: var(--text); stroke-opacity: 0.16; vector-effect: non-scaling-stroke; transition: stroke 0.15s, stroke-opacity 0.15s; }
+.edge.hot { stroke: var(--lav); stroke-opacity: 0.9; }
+.ghost-curve { fill: none; stroke: var(--prev); stroke-width: 1.6; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 0.35s; }
+.stick { stroke: var(--lav); stroke-opacity: 0.55; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.curve { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.dot { fill: var(--lav); }
+.end { fill: var(--text); }
+.halo { fill: rgba(182, 166, 240, 0.18); opacity: 0; transition: opacity 0.2s; }
+.halo.on { opacity: 1; }
+.handle { fill: var(--lav); stroke: var(--bg); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab; }
+.handle:active { cursor: grabbing; }
+
+/* Number row, read and save */
+.row { display: flex; align-items: center; gap: 6px; height: 28px; }
+.nums {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  height: 28px;
+  padding: 0 6px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: text;
+  align-items: center;
+  transition: border-color 0.2s;
+}
+.nums:hover { border-color: var(--hair); }
+.nums span { flex: none; }
+.nums { gap: 6px; }
+.ak.mini .nums, .ak.compact .nums { font-size: 11px; padding: 0 2px; gap: 4px; }
+.nums .over { color: var(--lav); }
+.numin {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid rgba(182, 166, 240, 0.6);
+  border-radius: 6px;
+  font: 400 12px var(--font);
+  padding: 0 8px;
+  outline: none;
+  user-select: text;
+}
+.row.typing .nums { display: none; }
+.row.typing .numin { display: block; }
+.icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.icon:hover { color: var(--lav); border-color: rgba(182, 166, 240, 0.35); }
+.star { color: var(--lav); font-size: 17px; line-height: 1; }
+
+.saverow { display: none; flex-direction: column; gap: 4px; }
+.saverow.on { display: flex; }
+.saveline { display: flex; gap: 6px; }
+.nin {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid rgba(182, 166, 240, 0.6);
+  border-radius: 8px;
+  font: 400 12px var(--font);
+  padding: 0 10px;
+  outline: none;
+  user-select: text;
+}
+.nerr { font-size: 11px; color: var(--warn); min-height: 0; }
+
+/* Apply */
+.apply {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 40px;
+  flex: none;
+  border: none;
+  border-radius: 8px;
+  background: var(--lav);
+  color: var(--on-lav);
+  font: 500 13px var(--font);
+  cursor: pointer;
+  box-shadow: 0 0 0 0 var(--lav-glow);
+  transition: background 0.2s, box-shadow 0.4s var(--ease);
+}
+.apply:hover { background: var(--lav-hover); }
+.apply::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(0);
+  opacity: 0;
+}
+.apply.go::after { animation: streak 0.55s var(--ease); }
+.apply.done { box-shadow: 0 0 0 6px rgba(182, 166, 240, 0); animation: pulse 0.6s var(--ease); }
+@keyframes streak { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(350%); } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--lav-glow); } 100% { box-shadow: 0 0 0 10px rgba(182, 166, 240, 0); } }
+
+/* Library */
+.lbl { font-size: 11px; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+.lbl-gap { margin-top: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.ak.compact .grid { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.tile {
+  position: relative;
+  background: rgba(42, 42, 47, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  padding: 5px;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease), border-color 0.2s;
+}
+.tile:hover { transform: translateY(-2px); border-color: rgba(182, 166, 240, 0.5); }
+.tile.on { border-color: var(--lav); }
+.tile.new { animation: pop 0.5s var(--ease); }
+@keyframes pop { 0% { transform: scale(0.6); opacity: 0; box-shadow: 0 0 0 0 var(--lav-glow); } 60% { opacity: 1; box-shadow: 0 0 0 6px var(--lav-glow); } 100% { transform: none; box-shadow: 0 0 0 0 rgba(182, 166, 240, 0); } }
+.tile svg { display: block; width: 100%; }
+.tile path { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; vector-effect: non-scaling-stroke; }
+.tile:hover path { stroke: var(--lav); }
+.tile .nm { font-size: 11px; color: var(--soft); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ak.compact .tile .nm { display: none; }
+.empty { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* Buttons and controls */
+.ghost {
+  height: 32px;
+  background: rgba(42, 42, 47, 0.8);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  font: 400 12px var(--font);
+  padding: 0 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: border-color 0.2s, background 0.2s;
+}
+.ghost:hover { border-color: rgba(182, 166, 240, 0.5); }
+.ghost.primary { background: var(--lav); color: var(--on-lav); border-color: var(--lav); font-weight: 500; }
+.ghost.primary:hover { background: var(--lav-hover); }
+
+.sl { position: relative; height: 36px; cursor: pointer; touch-action: none; outline: none; }
+.sl .tr { position: absolute; left: 0; right: 0; top: 14px; height: 8px; border-radius: 4px; background: var(--raised); }
+.sl .fi { position: absolute; left: 0; top: 14px; height: 8px; border-radius: 4px; background: var(--lav); }
+.sl .th { position: absolute; top: 7px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--lav); border: 3px solid var(--bg); transition: transform 0.15s; }
+.sl:hover .th, .sl:focus .th { transform: scale(1.12); }
+.sl:focus-visible .tr { box-shadow: 0 0 0 2px var(--lav-glow); }
+.slhead { display: flex; justify-content: space-between; font-size: 12px; }
+
+.sw { width: 40px; height: 22px; border-radius: 11px; background: var(--raised); position: relative; cursor: pointer; border: none; flex: none; transition: background 0.2s; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: all 0.25s var(--ease); }
+.sw.on { background: rgba(182, 166, 240, 0.35); }
+.sw.on::after { left: 21px; background: var(--lav); }
+
+/* Settings view */
+.set { flex: 1; min-height: 0; overflow-y: auto; display: none; flex-direction: column; gap: 14px; transition: opacity 0.2s, transform 0.2s; }
+.setrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; }
+.setrow small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+.setlabel { font-size: 12px; }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.hair { height: 1px; background: var(--hair); flex: none; }
+.credit { margin-top: auto; padding-top: 8px; text-align: right; font-size: 11px; color: var(--muted); }
+
+/* Right-click menu */
+.menu {
+  position: absolute;
+  z-index: 20;
+  min-width: 190px;
+  padding: 4px;
+  background: rgba(32, 32, 36, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.12s, transform 0.12s var(--ease);
+}
+.menu.on { opacity: 1; transform: none; pointer-events: auto; }
+.menu button {
+  display: flex;
+  width: 100%;
+  height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 10px;
+  background: none;
+  border: none;
+  border-radius: 5px;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.menu button:hover:not(:disabled) { background: rgba(182, 166, 240, 0.16); color: var(--lav-hover); }
+.menu button:disabled { color: #5E5B56; cursor: default; }
+.menu button kbd { font: inherit; color: var(--muted); }
+.menu hr { border: none; height: 1px; background: var(--hair); margin: 4px 2px; }
+.menu .danger:hover:not(:disabled) { background: rgba(224, 106, 90, 0.16); color: var(--warn); }
+
+/* Toast */
+.toast {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  bottom: 14px;
+  max-width: calc(100% - 28px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(42, 42, 47, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  font-size: 12px;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.25s var(--ease);
+}
+.toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast.warn #ttext { color: #F0B2A8; }
+.toast button { display: none; background: none; border: none; color: var(--lav); font-weight: 500; cursor: pointer; padding: 0; }
+.toast.act button { display: block; }
+
+/* Overshoot prompt */
+.prompt {
+  position: absolute;
+  z-index: 25;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(16, 16, 18, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.prompt.on { opacity: 1; pointer-events: auto; }
+.pcard {
+  width: 100%;
+  max-width: 300px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  transform: translateY(6px);
+  transition: transform 0.25s var(--ease);
+}
+.prompt.on .pcard { transform: none; }
+.ptitle { font-size: 13px; font-weight: 500; }
+.ptext { margin: 8px 0 14px; color: var(--soft); line-height: 1.5; }
+.pbtns { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+
+/* Reduce animations: no movement, only short fades */
+.ak.reduce *, .ak.reduce *::before, .ak.reduce *::after {
+  animation: none !important;
+  transition-duration: 0.1s !important;
+  transition-property: opacity, color, background-color, border-color !important;
+}
+.ak.reduce .tile:hover { transform: none; }
+</style>
+</head>
+<body>
+  <div id="ak" class="ak">
+    <div id="bg" class="bg" aria-hidden="true"></div>
+    <div id="scrim" class="scrim" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <header class="head">
+        <button class="arr" id="prev" aria-label="Previous curve">&#8249;</button>
+        <span class="name" id="nm">Ease In-Out</span>
+        <button class="arr" id="next" aria-label="Next curve">&#8250;</button>
+        <span class="mark">Antik</span>
+        <button class="gear" id="gear" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.9.4 1.9 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.9-3 1.9-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.3 2.4-2.4 1 .6 2.3.1 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </header>
+
+      <main class="body" id="body">
+        <section class="left" id="left">
+          <div class="card">
+            <svg id="g" viewBox="0 0 240 240" role="img" aria-label="Curve graph">
+              <g id="grid" class="grid-lines"></g>
+              <line id="e1" class="edge" x1="14" x2="226"/>
+              <line id="e0" class="edge" x1="14" x2="226"/>
+              <path id="ghost" class="ghost-curve"/>
+              <line id="l1" class="stick"/>
+              <line id="l2" class="stick"/>
+              <path id="cv" class="curve" pathLength="1"/>
+              <circle id="dot" class="dot"/>
+              <circle id="p0" class="end"/>
+              <circle id="p1" class="end"/>
+              <circle id="r1" class="halo"/>
+              <circle id="r2" class="halo"/>
+              <circle id="h1" class="handle" data-i="0"/>
+              <circle id="h2" class="handle" data-i="2"/>
+            </svg>
+          </div>
+
+          <div class="row">
+            <button class="nums" id="nums" title="Click to type values"></button>
+            <input class="numin" id="numin" spellcheck="false" aria-label="Curve values">
+            <button class="icon" id="read" title="Read curve from selected keyframes" aria-label="Read curve from After Effects">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+            </button>
+            <button class="icon star" id="star" title="Save to Collection (Ctrl+S)" aria-label="Save to Collection">&#9734;</button>
+          </div>
+
+          <div class="saverow" id="saverow">
+            <div class="saveline">
+              <input class="nin" id="nin" maxlength="40" spellcheck="false" aria-label="Curve name">
+              <button class="ghost" id="nok">Save</button>
+            </div>
+            <span class="nerr" id="nerr"></span>
+          </div>
+
+          <button class="apply" id="ap" title="Shift: ease in only · Alt: ease out only"><span id="apl">Apply</span></button>
+        </section>
+
+        <section class="right" id="right">
+          <div class="lbl">Essentials</div>
+          <div class="grid" id="ess"></div>
+          <div class="lbl lbl-gap">Collection</div>
+          <div class="grid" id="col"></div>
+          <div class="empty" id="empty">Save a curve with &#9734; to collect it here.</div>
+        </section>
+      </main>
+
+      <section class="set" id="set" aria-label="Settings">
+        <div class="setrow">
+          <span>Edge snap<small>Alt while dragging = free</small></span>
+          <button class="sw" id="snap" role="switch" aria-label="Edge snap"></button>
+        </div>
+        <div class="setrow">
+          <span>Auto-apply<small>Every change goes straight to AE</small></span>
+          <button class="sw" id="auto" role="switch" aria-label="Auto-apply"></button>
+        </div>
+        <div class="setrow">
+          <span>Reduce animations</span>
+          <button class="sw" id="reduce" role="switch" aria-label="Reduce animations"></button>
+        </div>
+        <div class="hair"></div>
+        <div class="setlabel">Background</div>
+        <div class="btns">
+          <button class="ghost" id="pick">Choose photo</button>
+          <button class="ghost" id="rm">Remove</button>
+          <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+        </div>
+        <div>
+          <div class="slhead"><span>Visibility</span><span id="opv"></span></div>
+          <div class="sl" id="op" tabindex="0" role="slider" aria-label="Visibility" aria-valuemin="0" aria-valuemax="100"><div class="tr"></div><div class="fi"></div><div class="th"></div></div>
+        </div>
+        <div>
+          <div class="slhead"><span>Blur</span><span id="blv"></span></div>
+          <div class="sl" id="bl" tabindex="0" role="slider" aria-label="Blur" aria-valuemin="0" aria-valuemax="40"><div class="tr"></div><div class="fi"></div><div class="th"></div></div>
+        </div>
+        <div class="hair"></div>
+        <div class="setlabel">Collection</div>
+        <div class="btns">
+          <button class="ghost" id="exp">Export</button>
+          <button class="ghost" id="imp">Import</button>
+          <input type="file" id="impfile" accept="application/json,.json" hidden>
+        </div>
+        <div class="credit">&copy; Created by exyzua</div>
+      </section>
+    </div>
+
+    <div class="prompt" id="prompt" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+      <div class="pcard">
+        <div class="ptitle" id="ptitle">This curve overshoots</div>
+        <p class="ptext" id="ptext"></p>
+        <div class="pbtns">
+          <button class="ghost" id="pcancel">Cancel</button>
+          <button class="ghost" id="pskip">Skip</button>
+          <button class="ghost primary" id="pclamp">Clamp</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu" id="menu" role="menu"></div>
+    <div class="toast" id="toast" role="status"><span id="ttext"></span><button id="tact"></button></div>
+  </div>
+
+  <script>
+/*
+ * Antik curve maths. No After Effects and no DOM in here, so it can be tested on its own.
+ * A curve is [x1, y1, x2, y2] like CSS cubic-bezier(): x is time (0..1), y is progress
+ * (0..1, or beyond it for overshoot). The curve always runs from (0, 0) to (1, 1).
+ */
+(function (root) {
+  "use strict";
+
+  var ESSENTIALS = [
+    { id: "linear", name: "Linear", bezier: [0.25, 0.25, 0.75, 0.75] },
+    { id: "easy-ease", name: "Easy Ease", bezier: [0.33, 0, 0.67, 1] },
+    { id: "ease-in", name: "Ease In", bezier: [0.32, 0, 0.67, 0] },
+    { id: "ease-out", name: "Ease Out", bezier: [0.33, 1, 0.68, 1] },
+    { id: "ease-in-out", name: "Ease In-Out", bezier: [0.65, 0, 0.35, 1] },
+    { id: "expo-out", name: "Expo Out", bezier: [0.16, 1, 0.3, 1] },
+    { id: "velocity", name: "Velocity", bezier: [0.85, 0, 0.15, 1] },
+    { id: "back-out", name: "Back Out", bezier: [0.34, 1.56, 0.64, 1] }
+  ];
+
+  /* One coordinate of a cubic Bezier from 0 to 1 with control values a and b, at parameter s. */
+  function bez(a, b, s) {
+    var m = 1 - s;
+    return 3 * a * s * m * m + 3 * b * s * s * m + s * s * s;
+  }
+
+  /* Parameter s where the curve reaches time t (x is monotonic because x1, x2 are in 0..1). */
+  function paramAt(c, t) {
+    var lo = 0, hi = 1, s = t;
+    for (var i = 0; i < 30; i++) {
+      s = (lo + hi) / 2;
+      if (bez(c[0], c[2], s) < t) lo = s; else hi = s;
+    }
+    return s;
+  }
+
+  /* Progress y at time t. */
+  function yAt(c, t) {
+    return bez(c[1], c[3], paramAt(c, t));
+  }
+
+  /* Point on the curve at parameter s. */
+  function point(c, s) {
+    return { x: bez(c[0], c[2], s), y: bez(c[1], c[3], s) };
+  }
+
+  /* Lowest and highest progress value the curve really reaches. */
+  function range(c) {
+    var lo = 0, hi = 1;
+    for (var i = 1; i < 64; i++) {
+      var y = bez(c[1], c[3], i / 64);
+      if (y < lo) lo = y;
+      if (y > hi) hi = y;
+    }
+    return { lo: lo, hi: hi };
+  }
+
+  function overshoots(c) {
+    var r = range(c);
+    return r.lo < -0.0005 || r.hi > 1.0005;
+  }
+
+  function round(v) {
+    return Math.round(v * 100) / 100;
+  }
+
+  function normalize(c) {
+    return [
+      Math.max(0, Math.min(1, round(c[0]))), round(c[1]),
+      Math.max(0, Math.min(1, round(c[2]))), round(c[3])
+    ];
+  }
+
+  /* Stable text key, used to compare curves (two decimals). */
+  function key(c) {
+    return c.map(function (v) { return v.toFixed(2); }).join(",");
+  }
+
+  function same(a, b) {
+    return key(a) === key(b);
+  }
+
+  /* Mirror in time: ease in becomes ease out. */
+  function reverse(c) {
+    return [1 - c[2], 1 - c[3], 1 - c[0], 1 - c[1]];
+  }
+
+  /* Keep progress inside 0..1 (used for properties with fixed bounds, e.g. opacity). */
+  function clamp(c) {
+    return [c[0], Math.max(0, Math.min(1, c[1])), c[2], Math.max(0, Math.min(1, c[3]))];
+  }
+
+  function toBezierText(c) {
+    return c.map(function (v) { return v.toFixed(2); }).join(", ");
+  }
+
+  function toCSS(c) {
+    return "cubic-bezier(" + toBezierText(c) + ")";
+  }
+
+  /*
+   * Reads "0.42, 0, 0.58, 1", "cubic-bezier(.42,0,.58,1)" or "[0.42, 0, 0.58, 1]".
+   * Returns null if the text holds no valid curve (x values must be between 0 and 1).
+   */
+  function parse(text) {
+    if (typeof text !== "string") return null;
+    var nums = text.match(/-?\d*\.?\d+(?:e-?\d+)?/gi);
+    if (!nums || nums.length !== 4) return null;
+    var c = nums.map(Number);
+    if (c.some(function (v) { return !isFinite(v); })) return null;
+    if (c[0] < 0 || c[0] > 1 || c[2] < 0 || c[2] > 1) return null;
+    if (Math.abs(c[1]) > 10 || Math.abs(c[3]) > 10) return null;
+    return c;
+  }
+
+  var api = {
+    ESSENTIALS: ESSENTIALS,
+    bez: bez,
+    paramAt: paramAt,
+    yAt: yAt,
+    point: point,
+    range: range,
+    overshoots: overshoots,
+    normalize: normalize,
+    key: key,
+    same: same,
+    reverse: reverse,
+    clamp: clamp,
+    toBezierText: toBezierText,
+    toCSS: toCSS,
+    parse: parse
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.AntikCurve = api;
+})(this);
+</script>
+  <script>
+/*
+ * Antik bridge: everything that talks to After Effects or the disk.
+ * Inside After Effects (CEP) it uses window.__adobe_cep__ and window.cep.fs.
+ * In a normal browser (the live demo) it falls back to localStorage and a demo AE.
+ */
+(function (root) {
+  "use strict";
+
+  var cepHost = root.__adobe_cep__;
+  var cepFs = root.cep && root.cep.fs;
+  var isCEP = !!(cepHost && cepFs);
+  var isMac = /Mac/i.test(root.navigator.platform || "");
+
+  /* Same path handling as Adobe's CSInterface.getSystemPath. */
+  function systemPath(type) {
+    var p = decodeURI(cepHost.getSystemPath(type));
+    p = p.replace(/^file:\/\/\//, isMac ? "/" : "").replace(/^file:\/\//, "");
+    return p.replace(/\\/g, "/");
+  }
+
+  var dataDir = null;
+  if (isCEP) {
+    try {
+      dataDir = systemPath("userData") + "/Antik";
+      cepFs.makedir(dataDir);
+    } catch (e) {
+      dataDir = null;
+    }
+  }
+
+  function filePath(name) {
+    return dataDir + "/" + name;
+  }
+
+  function evalScript(script) {
+    return new Promise(function (resolve) {
+      if (!isCEP) {
+        resolve(demoHost(script));
+        return;
+      }
+      cepHost.evalScript(script, function (result) {
+        resolve(result);
+      });
+    });
+  }
+
+  /* A tiny stand-in for After Effects, so the demo page can show what happens. */
+  function demoHost(script) {
+    if (script.indexOf("antik.apply") === 0) {
+      return JSON.stringify({ ok: true, demo: true, segments: 1 });
+    }
+    if (script.indexOf("antik.read") === 0) {
+      return JSON.stringify({ ok: false, error: "demo" });
+    }
+    return JSON.stringify({ ok: false, error: "demo" });
+  }
+
+  /* Text files in the Antik data folder (CEP) or localStorage (browser). */
+  function loadText(name) {
+    if (isCEP && dataDir) {
+      var r = cepFs.readFile(filePath(name));
+      return r.err === 0 ? r.data : null;
+    }
+    try {
+      return root.localStorage.getItem("antik:" + name);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveText(name, text) {
+    if (isCEP && dataDir) {
+      return cepFs.writeFile(filePath(name), text).err === 0;
+    }
+    try {
+      root.localStorage.setItem("antik:" + name, text);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* The background photo, stored as a JPEG file (CEP) or a data URL (browser). */
+  function saveImage(dataUrl) {
+    if (isCEP && dataDir) {
+      var b64 = dataUrl.split(",")[1] || "";
+      return cepFs.writeFile(filePath("background.jpg"), b64, root.cep.encoding.Base64).err === 0;
+    }
+    return saveText("background", dataUrl);
+  }
+
+  function loadImage() {
+    if (isCEP && dataDir) {
+      var r = cepFs.readFile(filePath("background.jpg"), root.cep.encoding.Base64);
+      return r.err === 0 && r.data ? "data:image/jpeg;base64," + r.data : null;
+    }
+    return loadText("background");
+  }
+
+  function removeImage() {
+    if (isCEP && dataDir) {
+      try { cepFs.deleteFile(filePath("background.jpg")); } catch (e) { /* nothing to remove */ }
+      return;
+    }
+    try { root.localStorage.removeItem("antik:background"); } catch (e) { /* ignore */ }
+  }
+
+  /* Native file dialogs in AE; returns a path or null. Browser uses <input type=file>. */
+  function chooseFile(title, types) {
+    if (!isCEP) return null;
+    var r = cepFs.showOpenDialogEx(false, false, title, "", types);
+    return r.err === 0 && r.data && r.data.length ? String(r.data[0]).replace(/\\/g, "/") : null;
+  }
+
+  function chooseSavePath(title, defaultName) {
+    if (!isCEP) return null;
+    var r = cepFs.showSaveDialogEx(title, "", ["json"], defaultName);
+    return r.err === 0 && r.data ? String(r.data).replace(/\\/g, "/") : null;
+  }
+
+  function readFile(path, base64) {
+    var r = base64 ? cepFs.readFile(path, root.cep.encoding.Base64) : cepFs.readFile(path);
+    return r.err === 0 ? r.data : null;
+  }
+
+  function writeFile(path, text) {
+    return cepFs.writeFile(path, text).err === 0;
+  }
+
+  /*
+   * Ask AE to pass these shortcuts to the panel while it has focus
+   * (otherwise AE may take Ctrl/Cmd+S, Z, V for itself).
+   * Key codes: Windows virtual keys / macOS virtual keys.
+   */
+  function registerKeys() {
+    if (!isCEP || !cepHost.registerKeyEventsInterest) return;
+    var keys = isMac
+      ? [1, 6, 9, 16].map(function (k) { return { keyCode: k, metaKey: true }; })
+        .concat([{ keyCode: 6, metaKey: true, shiftKey: true }])
+      : [83, 90, 86, 89].map(function (k) { return { keyCode: k, ctrlKey: true }; })
+        .concat([{ keyCode: 90, ctrlKey: true, shiftKey: true }]);
+    try { cepHost.registerKeyEventsInterest(JSON.stringify(keys)); } catch (e) { /* older CEP */ }
+  }
+
+  root.AntikBridge = {
+    isCEP: isCEP,
+    isMac: isMac,
+    dataDir: dataDir,
+    evalScript: evalScript,
+    loadText: loadText,
+    saveText: saveText,
+    saveImage: saveImage,
+    loadImage: loadImage,
+    removeImage: removeImage,
+    chooseFile: chooseFile,
+    chooseSavePath: chooseSavePath,
+    readFile: readFile,
+    writeFile: writeFile,
+    registerKeys: registerKeys
+  };
+})(this);
+</script>
+  <script>
+/*
+ * Antik panel UI: graph, library, settings, menus.
+ * Specs live in the vault notes "Graph Editor", "Curve Library" and "Design System".
+ */
+(function () {
+  "use strict";
+
+  var C = window.AntikCurve;
+  var B = window.AntikBridge;
+  var $ = function (id) { return document.getElementById(id); };
+  var attrs = function (el, o) { for (var k in o) el.setAttribute(k, o[k]); };
+  var ak = $("ak");
+  var svg = $("g");
+
+  /* ---------- State ---------- */
+  var c = C.ESSENTIALS[4].bezier.slice();       /* current curve */
+  var ghost = null;                              /* previous curve */
+  var hist = [];                                 /* undo stack */
+  var fut = [];                                  /* redo stack */
+  var clip = null;                               /* last curve copied inside Antik */
+  var drag = null;                               /* { i, before } while dragging a handle */
+  var G = 200;                                   /* graph size in px */
+  var mode = "";                                 /* internal layout mode */
+  var setOpen = false;
+  var V = { lo: -0.1, hi: 1.1 };                 /* visible y range (animated) */
+  var T = { lo: -0.1, hi: 1.1 };                 /* target y range */
+  var drawIn = null;                             /* opening animation start time */
+  var saveMode = null;                           /* { kind: "save" } or { kind: "rename", id } */
+  var promptDir = "both";
+
+  var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var settings = { snap: true, auto: false, reduce: prefersReduced, bg: false, op: 60, bl: 12 };
+  var collection = [];
+
+  /* ---------- Storage ---------- */
+  function loadSettings() {
+    var t = B.loadText("settings.json");
+    if (!t) return;
+    try {
+      var s = JSON.parse(t);
+      for (var k in settings) if (typeof s[k] === typeof settings[k]) settings[k] = s[k];
+    } catch (e) { /* keep defaults */ }
+  }
+
+  function saveSettings() {
+    B.saveText("settings.json", JSON.stringify(settings, null, 2));
+  }
+
+  function validCurve(b) {
+    return b instanceof Array && b.length === 4 && b.every(function (v) { return typeof v === "number" && isFinite(v); }) &&
+      b[0] >= 0 && b[0] <= 1 && b[2] >= 0 && b[2] <= 1;
+  }
+
+  function loadCollection() {
+    var t = B.loadText("collection.json");
+    if (!t) return;
+    try {
+      var data = JSON.parse(t);
+      collection = (data.curves || []).filter(function (x) { return x && typeof x.name === "string" && validCurve(x.bezier); });
+    } catch (e) {
+      B.saveText("collection.broken.json", t);
+      collection = [];
+      toast("Your Collection file was damaged. A copy was kept as collection.broken.json.", { warn: true });
+    }
+  }
+
+  function saveCollection() {
+    var old = B.loadText("collection.json");
+    if (old) B.saveText("collection.backup.json", old);
+    var ok = B.saveText("collection.json", JSON.stringify({ version: 1, curves: collection }, null, 2));
+    if (!ok) toast("Couldn't save your Collection.", { warn: true });
+  }
+
+  /* ---------- Helpers ---------- */
+  function all() {
+    return C.ESSENTIALS.concat(collection);
+  }
+
+  function find(curve, list) {
+    var k = C.key(curve);
+    var l = list || all();
+    for (var i = 0; i < l.length; i++) if (C.key(l[i].bezier) === k) return l[i];
+    return null;
+  }
+
+  function nameFor(curve) {
+    var f = find(curve);
+    return f ? f.name : "Custom curve";
+  }
+
+  function uniqueName(name, exceptId) {
+    var taken = function (n) { return collection.some(function (x) { return x.name.toLowerCase() === n.toLowerCase() && x.id !== exceptId; }); };
+    if (!taken(name)) return name;
+    var i = 2;
+    while (taken(name + " " + i)) i++;
+    return name + " " + i;
+  }
+
+  function nextDefaultName() {
+    var i = 1;
+    while (collection.some(function (x) { return x.name === "Curve " + i; })) i++;
+    return "Curve " + i;
+  }
+
+  function today() {
+    var d = new Date();
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+
+  function isMod(e) {
+    return B.isMac ? e.metaKey : e.ctrlKey;
+  }
+
+  /* ---------- Graph drawing ---------- */
+  var px = function (x) { return 40 + x * 160; };
+  var py = function (y) { return 200 - (y - V.lo) / (V.hi - V.lo) * 160; };
+  var yv = function (Y) { return V.lo + (200 - Y) / 160 * (V.hi - V.lo); };
+
+  function fit() {
+    var r = C.range(c);
+    var lo = Math.min(-0.1, r.lo - 0.12, c[1] - 0.12, c[3] - 0.12);
+    var hi = Math.max(1.1, r.hi + 0.12, c[1] + 0.12, c[3] + 0.12);
+    if (ghost) {
+      lo = Math.min(lo, ghost[1] - 0.12, ghost[3] - 0.12);
+      hi = Math.max(hi, ghost[1] + 0.12, ghost[3] + 0.12);
+    }
+    T.lo = lo;
+    T.hi = hi;
+  }
+
+  function pathOf(k) {
+    return "M" + px(0) + " " + py(0) + " C" + px(k[0]) + " " + py(k[1]) + " " + px(k[2]) + " " + py(k[3]) + " " + px(1) + " " + py(1);
+  }
+
+  function frame(now) {
+    if (settings.reduce) {
+      V.lo = T.lo;
+      V.hi = T.hi;
+    } else {
+      V.lo += (T.lo - V.lo) * 0.16;
+      V.hi += (T.hi - V.hi) * 0.16;
+    }
+    var k = 240 / G;
+    var g = "";
+    for (var i = 0; i <= 4; i++) {
+      var Y = py(i / 4);
+      var X = px(i / 4);
+      g += '<line x1="40" x2="200" y1="' + Y + '" y2="' + Y + '"/><line x1="' + X + '" x2="' + X + '" y1="' + py(1) + '" y2="' + py(0) + '"/>';
+    }
+    $("grid").innerHTML = g;
+    attrs($("e1"), { y1: py(1), y2: py(1) });
+    attrs($("e0"), { y1: py(0), y2: py(0) });
+    attrs($("p0"), { cx: px(0), cy: py(0), r: 3 * k });
+    attrs($("p1"), { cx: px(1), cy: py(1), r: 3 * k });
+
+    var cv = $("cv");
+    cv.setAttribute("d", pathOf(c));
+    if (drawIn !== null) {
+      var t = Math.min((now - drawIn) / 600, 1);
+      var e = 1 - Math.pow(1 - t, 3);
+      cv.style.strokeDasharray = "1";
+      cv.style.strokeDashoffset = String(1 - e);
+      if (t >= 1) {
+        drawIn = null;
+        cv.style.strokeDasharray = "";
+        cv.style.strokeDashoffset = "";
+      }
+    }
+    $("ghost").setAttribute("d", ghost ? pathOf(ghost) : "");
+
+    [["h1", "r1", "l1", 0, 0], ["h2", "r2", "l2", 2, 1]].forEach(function (h) {
+      var X2 = px(c[h[3]]);
+      var Y2 = py(c[h[3] + 1]);
+      attrs($(h[0]), { cx: X2, cy: Y2, r: 6 * k });
+      attrs($(h[1]), { cx: X2, cy: Y2, r: 11 * k });
+      attrs($(h[2]), { x1: px(h[4]), y1: py(h[4]), x2: X2, y2: Y2 });
+    });
+
+    /* Preview dot: runs along the curve at the curve's pace, then rests */
+    var s = C.paramAt(c, Math.min((now % 1800) / 1300, 1));
+    var p = C.point(c, s);
+    attrs($("dot"), { cx: px(p.x), cy: py(p.y), r: 3.5 * k });
+
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Curve changes ---------- */
+  function snapshot() {
+    return c.slice();
+  }
+
+  function record(before) {
+    hist.push(before);
+    if (hist.length > 50) hist.shift();
+    fut = [];
+  }
+
+  function showGhost(k) {
+    ghost = k.slice();
+    var el = $("ghost");
+    el.style.transition = "none";
+    el.style.opacity = "0";
+    el.getBoundingClientRect();
+    el.style.transition = "";
+    el.style.opacity = "1";
+  }
+
+  var morphId = 0;
+  function morphTo(to) {
+    var from = c.slice();
+    var id = ++morphId;
+    if (settings.reduce) {
+      c = to.slice();
+      fit();
+      ui();
+      return;
+    }
+    var start = performance.now();
+    (function step(now) {
+      if (id !== morphId) return;
+      var t = Math.min((now - start) / 420, 1);
+      var e = 1 - Math.pow(1 - t, 4);
+      c = from.map(function (v, i) { return v + (to[i] - v) * e; });
+      fit();
+      ui();
+      if (t < 1) requestAnimationFrame(step);
+      else { c = to.slice(); fit(); ui(); }
+    })(start);
+  }
+
+  /* The one way to change the curve from outside a drag. */
+  function setCurve(to, opts) {
+    opts = opts || {};
+    to = C.normalize(to);
+    if (C.same(to, c)) return;
+    if (opts.record !== false) record(snapshot());
+    showGhost(c);
+    morphTo(to);
+    if (opts.auto !== false) autoApply();
+  }
+
+  function undo() {
+    if (!hist.length) return;
+    fut.push(snapshot());
+    var to = hist.pop();
+    showGhost(c);
+    morphTo(to);
+    autoApply();
+  }
+
+  function redo() {
+    if (!fut.length) return;
+    hist.push(snapshot());
+    var to = fut.pop();
+    showGhost(c);
+    morphTo(to);
+    autoApply();
+  }
+
+  var autoTimer = null;
+  function autoApply() {
+    if (!settings.auto) return;
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(function () { apply("both", "ask", true); }, 220);
+  }
+
+  /* ---------- UI refresh ---------- */
+  function ui() {
+    $("nums").innerHTML = c.map(function (v, i) {
+      var over = i % 2 === 1 && (v > 1.001 || v < -0.001);
+      return '<span class="' + (over ? "over" : "") + '">' + v.toFixed(2) + "</span>";
+    }).join("");
+    $("nm").textContent = setOpen ? "Settings" : nameFor(c);
+    var saved = find(c, collection);
+    $("star").innerHTML = saved ? "&#9733;" : "&#9734;";
+    $("star").title = saved ? "In your Collection as " + saved.name : "Save to Collection (" + (B.isMac ? "Cmd" : "Ctrl") + "+S)";
+    var k = C.key(c);
+    var tiles = document.querySelectorAll(".tile");
+    for (var i = 0; i < tiles.length; i++) tiles[i].classList.toggle("on", tiles[i].dataset.k === k);
+  }
+
+  function miniPath(k) {
+    var r = C.range(k);
+    var lo = Math.min(0, r.lo, k[1], k[3]);
+    var hi = Math.max(1, r.hi, k[1], k[3]);
+    var m = function (x, y) { return (6 + x * 48) + " " + (38 - (y - lo) / (hi - lo) * 32); };
+    return "M" + m(0, 0) + " C" + m(k[0], k[1]) + " " + m(k[2], k[3]) + " " + m(1, 1);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; });
+  }
+
+  function tile(item, own, isNew) {
+    var d = document.createElement("div");
+    d.className = "tile" + (isNew ? " new" : "");
+    d.dataset.k = C.key(item.bezier);
+    d.title = item.name + "  " + C.toBezierText(item.bezier);
+    d.innerHTML = '<svg viewBox="0 0 60 44"><path pathLength="1" d="' + miniPath(item.bezier) + '"/></svg><div class="nm">' + esc(item.name) + "</div>";
+    var p = d.querySelector("path");
+    d.addEventListener("mouseenter", function () {
+      if (settings.reduce) return;
+      p.style.transition = "none";
+      p.style.strokeDashoffset = "1";
+      p.getBoundingClientRect();
+      p.style.transition = "stroke-dashoffset .45s cubic-bezier(.22,1,.36,1)";
+      p.style.strokeDashoffset = "0";
+    });
+    d.addEventListener("click", function () { setCurve(item.bezier); });
+    if (own) {
+      d.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openMenu(e, [
+          { label: "Rename", run: function () { openSave({ kind: "rename", id: item.id }); } },
+          { label: "Overwrite with current curve", run: function () { overwrite(item.id); } },
+          "-",
+          { label: "Delete", danger: true, run: function () { remove(item.id); } }
+        ]);
+      });
+    }
+    return d;
+  }
+
+  function lib(newId) {
+    var ess = $("ess");
+    var col = $("col");
+    ess.innerHTML = "";
+    col.innerHTML = "";
+    C.ESSENTIALS.forEach(function (x) { ess.appendChild(tile(x, false)); });
+    collection.forEach(function (x) { col.appendChild(tile(x, true, x.id === newId)); });
+    $("empty").style.display = collection.length ? "none" : "block";
+    ui();
+  }
+
+  /* ---------- Handles: drag with edge snap ---------- */
+  var SNAP = 0.03;
+  var BREAK = 0.1;
+
+  function flash(which) {
+    $("e0").classList.toggle("hot", which === 0);
+    $("e1").classList.toggle("hot", which === 1);
+  }
+
+  function snapY(raw, free) {
+    if (free || !settings.snap) { flash(null); return raw; }
+    var lines = [0, 1];
+    for (var i = 0; i < lines.length; i++) {
+      var L = lines[i];
+      var d = raw - L;
+      var outside = L === 1 ? d > 0 : d < 0;
+      if (Math.abs(d) < SNAP || (outside && Math.abs(d) < BREAK)) { flash(L); return L; }
+    }
+    flash(null);
+    return raw;
+  }
+
+  function graphPoint(e) {
+    var r = svg.getBoundingClientRect();
+    return { X: (e.clientX - r.left) / r.width * 240, Y: (e.clientY - r.top) / r.height * 240 };
+  }
+
+  ["h1", "h2"].forEach(function (id) {
+    var h = $(id);
+    var halo = $(id === "h1" ? "r1" : "r2");
+    h.addEventListener("pointerenter", function () { halo.classList.add("on"); });
+    h.addEventListener("pointerleave", function () { if (!drag) halo.classList.remove("on"); });
+    h.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      morphId++;
+      drag = { i: Number(h.dataset.i), before: snapshot(), halo: halo };
+      showGhost(c);
+      svg.setPointerCapture(e.pointerId);
+    });
+  });
+
+  svg.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    var p = graphPoint(e);
+    var span = V.hi - V.lo;
+    c[drag.i] = Math.max(0, Math.min(1, (p.X - 40) / 160));
+    var y = snapY(yv(p.Y), e.altKey);
+    c[drag.i + 1] = Math.max(V.lo - span * 0.22, Math.min(V.hi + span * 0.22, y));
+    ui();
+  });
+
+  function endDrag() {
+    if (!drag) return;
+    drag.halo.classList.remove("on");
+    flash(null);
+    c = C.normalize(c);
+    if (!C.same(c, drag.before)) {
+      record(drag.before);
+      autoApply();
+    }
+    drag = null;
+    fit();
+    ui();
+  }
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+
+  svg.addEventListener("dblclick", function (e) {
+    if (e.target.classList.contains("handle")) return;
+    setCurve(C.ESSENTIALS[1].bezier);
+  });
+
+  /* ---------- Number row: click to type ---------- */
+  $("nums").addEventListener("click", function () {
+    var row = $("nums").parentNode;
+    row.classList.add("typing");
+    var input = $("numin");
+    input.value = C.toBezierText(c);
+    input.focus();
+    input.select();
+  });
+
+  function closeNumbers(commit) {
+    var row = $("nums").parentNode;
+    if (!row.classList.contains("typing")) return;
+    if (commit) {
+      var parsed = C.parse($("numin").value);
+      if (!parsed) {
+        toast("Use four numbers like 0.42, 0, 0.58, 1 (x between 0 and 1).", { warn: true });
+        return;
+      }
+      setCurve(parsed);
+    }
+    row.classList.remove("typing");
+  }
+
+  $("numin").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") closeNumbers(true);
+    if (e.key === "Escape") closeNumbers(false);
+    e.stopPropagation();
+  });
+  $("numin").addEventListener("blur", function () { closeNumbers(false); });
+
+  /* ---------- Apply and Read ---------- */
+  var MESSAGES = {
+    noComp: "Open a composition first.",
+    noKeys: "Select at least two keyframes.",
+    noPairs: "Select two keyframes next to each other.",
+    skippedAll: "These properties can't take a curve.",
+    hold: "Hold keyframes have no curve to read.",
+    flat: "Both keyframes have the same value, so there's no curve to read.",
+    demo: "This is the demo. In After Effects this reads the curve of your selected keyframes."
+  };
+
+  function message(code) {
+    if (MESSAGES[code]) return MESSAGES[code];
+    if (/^ae: /.test(code)) return "After Effects: " + code.slice(4);
+    return "Something went wrong (" + code + ").";
+  }
+
+  function parseResult(raw) {
+    try {
+      return JSON.parse(raw);
+    } catch (e) {
+      return { ok: false, error: "noAnswer" };
+    }
+  }
+
+  function applied() {
+    var ap = $("ap");
+    var label = $("apl");
+    ap.classList.remove("go", "done");
+    void ap.offsetWidth;
+    ap.classList.add("go", "done");
+    label.textContent = "✓ Applied";
+    clearTimeout(applied.t);
+    applied.t = setTimeout(function () {
+      label.textContent = "Apply";
+      ap.classList.remove("go", "done");
+    }, 1200);
+  }
+
+  function apply(direction, policy, quiet) {
+    var over = C.overshoots(c);
+    var nums = c.map(function (v) { return (+v).toFixed(4); }).join(",");
+    var script = "antik.apply(" + nums + ',"' + direction + '",' + over + ',"' + (policy || "ask") + '")';
+    return B.evalScript(script).then(function (raw) {
+      var r = parseResult(raw);
+      if (r.ok) {
+        applied();
+        if (r.demo && !quiet) toast("This is the demo. In After Effects the curve is now on your keyframes.");
+        else if (r.spatialOvershoot) toast("Position can't overshoot along a path. Separate dimensions for an exact overshoot.");
+        else if (r.skipped) toast(r.skipped === 1 ? "1 property was skipped." : r.skipped + " properties were skipped.");
+        return;
+      }
+      if (r.error === "bounded") {
+        showPrompt(r.props || [], direction);
+        return;
+      }
+      if (r.error === "noAnswer") {
+        toast("After Effects didn't answer. Close and reopen the panel.", { warn: true });
+        return;
+      }
+      if (!(quiet && r.error === "noKeys")) toast(message(r.error), { warn: true });
+    });
+  }
+
+  function read() {
+    B.evalScript("antik.read()").then(function (raw) {
+      var r = parseResult(raw);
+      if (r.ok && validCurve(r.bezier)) {
+        setCurve(r.bezier, { auto: false });
+        toast("Read from " + (r.prop || "keyframes") + ".");
+      } else {
+        toast(message(r.error || "noAnswer"), { warn: r.error !== "demo" });
+      }
+    });
+  }
+
+  $("ap").addEventListener("click", function (e) {
+    var dir = e.shiftKey ? "in" : e.altKey ? "out" : "both";
+    apply(dir, "ask");
+  });
+  $("read").addEventListener("click", read);
+
+  /* Overshoot prompt for properties with fixed bounds (opacity etc.) */
+  function showPrompt(props, direction) {
+    promptDir = direction;
+    var names = props.length ? props.join(", ") : "Some properties";
+    $("ptext").textContent = names + (props.length === 1 ? " has" : " have") +
+      " fixed limits. Clamp keeps the curve inside them, Skip leaves " + (props.length === 1 ? "it" : "them") + " out.";
+    $("prompt").classList.add("on");
+    $("pclamp").focus();
+  }
+
+  function closePrompt() {
+    $("prompt").classList.remove("on");
+  }
+
+  $("pclamp").addEventListener("click", function () { closePrompt(); apply(promptDir, "clamp"); });
+  $("pskip").addEventListener("click", function () { closePrompt(); apply(promptDir, "skip"); });
+  $("pcancel").addEventListener("click", closePrompt);
+
+  /* ---------- Collection: save, rename, overwrite, delete ---------- */
+  function openSave(m) {
+    if (setOpen) return;
+    if (m.kind === "save") {
+      var existing = find(c);
+      if (existing) {
+        var own = find(c, collection);
+        toast(own ? "Already in your Collection as “" + existing.name + "”." : "This is the essential “" + existing.name + "”.");
+        return;
+      }
+    }
+    saveMode = m;
+    var input = $("nin");
+    var item = m.kind === "rename" ? collection.filter(function (x) { return x.id === m.id; })[0] : null;
+    input.value = item ? item.name : "";
+    input.placeholder = item ? item.name : nextDefaultName();
+    $("nok").textContent = item ? "Rename" : "Save";
+    $("nerr").textContent = "";
+    $("saverow").classList.add("on");
+    layout();
+    input.focus();
+    input.select();
+  }
+
+  function closeSave() {
+    saveMode = null;
+    $("saverow").classList.remove("on");
+    layout();
+  }
+
+  function confirmSave() {
+    if (!saveMode) return;
+    var raw = $("nin").value.trim() || $("nin").placeholder;
+    if (saveMode.kind === "rename") {
+      var id = saveMode.id;
+      collection.forEach(function (x) { if (x.id === id) x.name = uniqueName(raw, id); });
+      saveCollection();
+      closeSave();
+      lib();
+      return;
+    }
+    var item = {
+      id: "c" + Date.now().toString(36),
+      name: uniqueName(raw),
+      bezier: C.normalize(c),
+      created: today()
+    };
+    collection.push(item);
+    saveCollection();
+    closeSave();
+    lib(item.id);
+  }
+
+  function overwrite(id) {
+    var dup = find(c);
+    if (dup && dup.id !== id) {
+      toast("This curve is already saved as “" + dup.name + "”.");
+      return;
+    }
+    collection.forEach(function (x) { if (x.id === id) x.bezier = C.normalize(c); });
+    saveCollection();
+    lib(id);
+  }
+
+  function remove(id) {
+    var index = -1;
+    collection.forEach(function (x, i) { if (x.id === id) index = i; });
+    if (index < 0) return;
+    var item = collection.splice(index, 1)[0];
+    saveCollection();
+    lib();
+    toast("Deleted “" + item.name + "”.", {
+      action: "Undo",
+      run: function () {
+        collection.splice(Math.min(index, collection.length), 0, item);
+        saveCollection();
+        lib(item.id);
+      }
+    });
+  }
+
+  $("star").addEventListener("click", function () { openSave({ kind: "save" }); });
+  $("nok").addEventListener("click", confirmSave);
+  $("nin").addEventListener("input", function () { $("nerr").textContent = ""; });
+  $("nin").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") confirmSave();
+    if (e.key === "Escape") closeSave();
+    e.stopPropagation();
+  });
+
+  /* ---------- Export / import ---------- */
+  function exportCollection() {
+    if (!collection.length) {
+      toast("Your Collection is empty.");
+      return;
+    }
+    var text = JSON.stringify({ version: 1, curves: collection }, null, 2);
+    if (B.isCEP) {
+      var path = B.chooseSavePath("Export Collection", "antik-collection.json");
+      if (!path) return;
+      if (!/\.json$/i.test(path)) path += ".json";
+      toast(B.writeFile(path, text) ? "Collection exported." : "Couldn't write the file.", { warn: false });
+      return;
+    }
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.download = "antik-collection.json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast("Collection exported.");
+  }
+
+  function importText(text) {
+    var data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      toast("That file isn't an Antik Collection.", { warn: true });
+      return;
+    }
+    var added = 0;
+    (data.curves || []).forEach(function (x) {
+      if (!x || !validCurve(x.bezier) || find(x.bezier)) return;
+      collection.push({
+        id: "c" + Date.now().toString(36) + added,
+        name: uniqueName(String(x.name || nextDefaultName()).slice(0, 40)),
+        bezier: C.normalize(x.bezier),
+        created: typeof x.created === "string" ? x.created : today()
+      });
+      added++;
+    });
+    if (added) {
+      saveCollection();
+      lib();
+    }
+    toast(added ? "Imported " + added + (added === 1 ? " curve." : " curves.") : "No new curves in that file.");
+  }
+
+  $("exp").addEventListener("click", exportCollection);
+  $("imp").addEventListener("click", function () {
+    if (B.isCEP) {
+      var path = B.chooseFile("Import Collection", ["json"]);
+      if (path) importText(B.readFile(path) || "");
+      return;
+    }
+    $("impfile").click();
+  });
+  $("impfile").addEventListener("change", function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () { importText(String(rd.result)); };
+    rd.readAsText(f);
+    e.target.value = "";
+  });
+
+  /* ---------- Copy / paste ---------- */
+  function copyText(text) {
+    clip = c.slice();
+    var done = function () { toast("Copied"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text); done(); });
+    } else {
+      legacyCopy(text);
+      done();
+    }
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+    ta.remove();
+  }
+
+  function pasteFromMenu() {
+    var fallback = function () {
+      if (clip) setCurve(clip);
+      else toast("No curve on the clipboard. Try " + (B.isMac ? "Cmd" : "Ctrl") + "+V.");
+    };
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function (t) {
+        var parsed = C.parse(t);
+        if (parsed) setCurve(parsed);
+        else fallback();
+      }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  document.addEventListener("paste", function (e) {
+    if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+    var t = e.clipboardData ? e.clipboardData.getData("text") : "";
+    var parsed = C.parse(t);
+    if (parsed) {
+      e.preventDefault();
+      setCurve(parsed);
+    } else if (t) {
+      toast("No curve on the clipboard.", { warn: true });
+    }
+  });
+
+  /* ---------- Right-click menu ---------- */
+  var menu = $("menu");
+
+  function openMenu(e, items) {
+    menu.innerHTML = "";
+    items.forEach(function (it) {
+      if (it === "-") {
+        menu.appendChild(document.createElement("hr"));
+        return;
+      }
+      var b = document.createElement("button");
+      b.setAttribute("role", "menuitem");
+      b.disabled = !!it.disabled;
+      if (it.danger) b.className = "danger";
+      b.innerHTML = "<span>" + esc(it.label) + "</span>" + (it.kbd ? "<kbd>" + esc(it.kbd) + "</kbd>" : "");
+      b.addEventListener("click", function () {
+        closeMenu();
+        it.run();
+      });
+      menu.appendChild(b);
+    });
+    menu.classList.add("on");
+    var r = ak.getBoundingClientRect();
+    var w = menu.offsetWidth;
+    var h = menu.offsetHeight;
+    var x = Math.min(e.clientX - r.left, r.width - w - 6);
+    var y = Math.min(e.clientY - r.top, r.height - h - 6);
+    menu.style.left = Math.max(6, x) + "px";
+    menu.style.top = Math.max(6, y) + "px";
+  }
+
+  function closeMenu() {
+    menu.classList.remove("on");
+  }
+
+  var mod = B.isMac ? "Cmd" : "Ctrl";
+  var alt = B.isMac ? "Option" : "Alt";
+
+  $("left").addEventListener("contextmenu", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    openMenu(e, [
+      { label: "Undo", kbd: mod + "+Z", disabled: !hist.length, run: undo },
+      { label: "Redo", kbd: mod + "+Shift+Z", disabled: !fut.length, run: redo },
+      "-",
+      { label: "Reverse curve", run: function () { setCurve(C.reverse(c)); } },
+      "-",
+      { label: "Copy as Bezier", run: function () { copyText(C.toBezierText(c)); } },
+      { label: "Copy as CSS", run: function () { copyText(C.toCSS(c)); } },
+      { label: "Paste curve", kbd: mod + "+V", run: pasteFromMenu },
+      "-",
+      { label: "Apply ease in only", kbd: "Shift+click", run: function () { apply("in", "ask"); } },
+      { label: "Apply ease out only", kbd: alt + "+click", run: function () { apply("out", "ask"); } }
+    ]);
+  });
+
+  document.addEventListener("contextmenu", function (e) {
+    if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault();
+  });
+  document.addEventListener("pointerdown", function (e) {
+    if (!menu.contains(e.target)) closeMenu();
+  });
+  window.addEventListener("blur", closeMenu);
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+  var toastAction = null;
+
+  function toast(text, opts) {
+    opts = opts || {};
+    var el = $("toast");
+    $("ttext").textContent = text;
+    el.classList.toggle("warn", !!opts.warn);
+    el.classList.toggle("act", !!opts.action);
+    $("tact").textContent = opts.action || "";
+    toastAction = opts.run || null;
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("on"); toastAction = null; }, opts.action ? 5000 : text === "Copied" ? 1000 : 2600);
+  }
+
+  $("tact").addEventListener("click", function () {
+    var run = toastAction;
+    $("toast").classList.remove("on");
+    toastAction = null;
+    if (run) run();
+  });
+
+  /* ---------- Settings view ---------- */
+  function setSwitch(id, on) {
+    var el = $(id);
+    el.classList.toggle("on", on);
+    el.setAttribute("aria-checked", on ? "true" : "false");
+  }
+
+  function applyReduce() {
+    ak.classList.toggle("reduce", settings.reduce);
+  }
+
+  function toggleSettings() {
+    setOpen = !setOpen;
+    closeMenu();
+    closeSave();
+    $("gear").classList.toggle("on", setOpen);
+    ak.classList.toggle("setopen", setOpen);
+    var show = setOpen ? $("set") : $("body");
+    var hide = setOpen ? $("body") : $("set");
+    var swap = function () {
+      hide.style.display = "none";
+      show.style.display = "flex";
+      show.style.opacity = "0";
+      show.style.transform = "translateY(6px)";
+      requestAnimationFrame(function () {
+        show.style.opacity = "1";
+        show.style.transform = "none";
+        layout();
+      });
+    };
+    if (settings.reduce) {
+      hide.style.display = "none";
+      show.style.display = "flex";
+      show.style.opacity = "1";
+      show.style.transform = "none";
+      layout();
+    } else {
+      hide.style.opacity = "0";
+      hide.style.transform = "translateY(6px)";
+      setTimeout(swap, 180);
+    }
+    ui();
+  }
+
+  $("gear").addEventListener("click", toggleSettings);
+
+  [["snap", "snap"], ["auto", "auto"], ["reduce", "reduce"]].forEach(function (pair) {
+    $(pair[0]).addEventListener("click", function () {
+      settings[pair[1]] = !settings[pair[1]];
+      setSwitch(pair[0], settings[pair[1]]);
+      if (pair[1] === "reduce") applyReduce();
+      saveSettings();
+    });
+  });
+
+  /* Background photo */
+  var hasImg = false;
+
+  function bgApply() {
+    $("bg").style.opacity = hasImg ? String(settings.op / 100) : "0";
+    $("bg").style.filter = "blur(" + settings.bl + "px)";
+    $("scrim").style.opacity = hasImg ? "1" : "0";
+  }
+
+  function setImage(url, persist) {
+    $("bg").style.backgroundImage = "url(" + url + ")";
+    hasImg = true;
+    settings.bg = true;
+    if (persist) {
+      if (!B.saveImage(url)) toast("Couldn't save the photo.", { warn: true });
+      saveSettings();
+    }
+    bgApply();
+  }
+
+  function downscale(dataUrl) {
+    return new Promise(function (resolve, reject) {
+      var im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(im.width, im.height));
+        var cv = document.createElement("canvas");
+        cv.width = Math.round(im.width * k);
+        cv.height = Math.round(im.height * k);
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        resolve(cv.toDataURL("image/jpeg", 0.9));
+      };
+      im.onerror = reject;
+      im.src = dataUrl;
+    });
+  }
+
+  function useImageData(dataUrl) {
+    downscale(dataUrl).then(function (small) { setImage(small, true); }, function () {
+      toast("That image couldn't be loaded.", { warn: true });
+    });
+  }
+
+  $("pick").addEventListener("click", function () {
+    if (B.isCEP) {
+      var path = B.chooseFile("Choose a photo", ["jpg", "jpeg", "png", "webp"]);
+      if (!path) return;
+      var b64 = B.readFile(path, true);
+      if (!b64) { toast("That image couldn't be loaded.", { warn: true }); return; }
+      var ext = (path.split(".").pop() || "").toLowerCase();
+      var mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+      useImageData("data:" + mime + ";base64," + b64);
+      return;
+    }
+    $("file").click();
+  });
+
+  $("file").addEventListener("change", function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () { useImageData(String(rd.result)); };
+    rd.readAsDataURL(f);
+    e.target.value = "";
+  });
+
+  $("rm").addEventListener("click", function () {
+    hasImg = false;
+    settings.bg = false;
+    B.removeImage();
+    saveSettings();
+    bgApply();
+  });
+
+  /* Big sliders: drag, arrow keys (Shift = 10), double-click = default */
+  var SLIDERS = { op: { min: 0, max: 100, unit: " %", def: 60 }, bl: { min: 0, max: 40, unit: " px", def: 12 } };
+
+  function paintSlider(id) {
+    var s = SLIDERS[id];
+    var p = (settings[id] - s.min) / (s.max - s.min) * 100;
+    var el = $(id);
+    el.querySelector(".fi").style.width = p + "%";
+    el.querySelector(".th").style.left = p + "%";
+    el.setAttribute("aria-valuenow", settings[id]);
+    $(id + "v").textContent = settings[id] + s.unit;
+    bgApply();
+  }
+
+  Object.keys(SLIDERS).forEach(function (id) {
+    var el = $(id);
+    var s = SLIDERS[id];
+    var active = false;
+    var setFrom = function (e) {
+      var r = el.getBoundingClientRect();
+      var t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      settings[id] = Math.round(s.min + t * (s.max - s.min));
+      paintSlider(id);
+    };
+    el.addEventListener("pointerdown", function (e) { active = true; el.setPointerCapture(e.pointerId); setFrom(e); });
+    el.addEventListener("pointermove", function (e) { if (active) setFrom(e); });
+    el.addEventListener("pointerup", function () { active = false; saveSettings(); });
+    el.addEventListener("keydown", function (e) {
+      var step = e.shiftKey ? 10 : 1;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") settings[id] = Math.min(s.max, settings[id] + step);
+      else if (e.key === "ArrowLeft" || e.key === "ArrowDown") settings[id] = Math.max(s.min, settings[id] - step);
+      else return;
+      e.preventDefault();
+      paintSlider(id);
+      saveSettings();
+    });
+    el.addEventListener("dblclick", function () { settings[id] = s.def; paintSlider(id); saveSettings(); });
+  });
+
+  /* ---------- Mini mode arrows ---------- */
+  function step(dir) {
+    var list = all();
+    var k = C.key(c);
+    var i = -1;
+    list.forEach(function (x, j) { if (C.key(x.bezier) === k) i = j; });
+    if (i < 0) i = dir > 0 ? -1 : 0;
+    var n = (i + dir + list.length) % list.length;
+    setCurve(list[n].bezier);
+  }
+  $("prev").addEventListener("click", function () { step(-1); });
+  $("next").addEventListener("click", function () { step(1); });
+
+  /* ---------- Keyboard ---------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      closeMenu();
+      closePrompt();
+      closeSave();
+      return;
+    }
+    if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+    if (!isMod(e)) return;
+    var key = e.key.toLowerCase();
+    if (key === "s") { e.preventDefault(); openSave({ kind: "save" }); }
+    else if (key === "z" && e.shiftKey) { e.preventDefault(); redo(); }
+    else if (key === "z") { e.preventDefault(); undo(); }
+    else if (key === "y" && !B.isMac) { e.preventDefault(); redo(); }
+  });
+
+  /* ---------- Resizing: a response to the panel size in AE, no UI ---------- */
+  function layout() {
+    var w = ak.clientWidth - 28;
+    var h = ak.clientHeight - 28;
+    var head = 40;
+    var ctrl = 28 + 8 + 40 + 16 + ($("saverow").classList.contains("on") ? 40 : 0);
+    var m = (w < 220 || h < 340) ? "mini" : w < 300 ? "compact" : (w >= 460 && w / h >= 1.1) ? "wide" : "stack";
+    if (m !== mode) {
+      mode = m;
+      ["mini", "compact", "wide", "stack"].forEach(function (x) { ak.classList.toggle(x, x === m); });
+    }
+    if (m === "wide") G = Math.min(h - head - ctrl, w * 0.5);
+    else if (m === "mini") G = Math.min(w, h - head - ctrl);
+    else G = Math.min(w, h - head - ctrl - 12 - (m === "compact" ? 70 : 110));
+    G = Math.max(90, Math.floor(G));
+    attrs(svg, { width: G, height: G });
+    $("left").style.width = m === "wide" ? (G + 2) + "px" : "100%";
+  }
+
+  /* ---------- Start ---------- */
+  loadSettings();
+  loadCollection();
+  B.registerKeys();
+  setSwitch("snap", settings.snap);
+  setSwitch("auto", settings.auto);
+  setSwitch("reduce", settings.reduce);
+  applyReduce();
+  Object.keys(SLIDERS).forEach(paintSlider);
+  if (settings.bg) {
+    var img = B.loadImage();
+    if (img) setImage(img, false);
+    else { settings.bg = false; saveSettings(); }
+  }
+  bgApply();
+  fit();
+  V.lo = T.lo;
+  V.hi = T.hi;
+  lib();
+  if (window.ResizeObserver) new ResizeObserver(layout).observe(ak);
+  else window.addEventListener("resize", layout);
+  layout();
+  if (!settings.reduce) drawIn = performance.now();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

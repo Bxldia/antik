@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antik: the free graph editor for After Effects</title>
+  <meta name="description" content="Antik is a free, open-source graph editor panel for Adobe After Effects. Shape an easing curve, save it to your Collection and apply it to keyframes with one click.">
+  <meta property="og:title" content="Antik: the free graph editor for After Effects">
+  <meta property="og:description" content="Shape a curve, save it, apply it with one click. Free and open source.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181B'/%3E%3Cpath d='M6 25C17 25 15 7 26 7' fill='none' stroke='%23B6A6F0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #141416; --bg2: #18181B; --surface: #202024; --raised: #2A2A2F;
+      --hair: rgba(255,255,255,.07); --text: #ECE8E1; --muted: #8E8A83; --soft: #A39F98;
+      --lav: #B6A6F0; --lav2: #CEC3F8; --glow: rgba(182,166,240,.35); --on: #1E1838;
+      --ease: cubic-bezier(.22,1,.36,1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 Inter, "Segoe UI", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: var(--lav); text-decoration: none; }
+    a:hover { color: var(--lav2); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .bgfx { position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background:
+        radial-gradient(800px 500px at 80% 0%, rgba(182,166,240,.12), transparent 60%),
+        radial-gradient(600px 400px at 0% 40%, rgba(182,166,240,.05), transparent 60%),
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 48px 48px; }
+
+    nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); background: rgba(20,20,22,.7); border-bottom: 1px solid var(--hair); }
+    nav .wrap { display: flex; align-items: center; height: 60px; gap: 28px; }
+    .logo { font-weight: 600; letter-spacing: .14em; color: var(--lav); font-size: 18px; margin-right: auto; display: flex; align-items: center; gap: 10px; }
+    nav a.l { color: var(--soft); font-size: 14px; }
+    nav a.l:hover { color: var(--text); }
+
+    .btn { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 10px; font-weight: 500; font-size: 15px; transition: transform .2s var(--ease), background .2s, box-shadow .3s; }
+    .btn.p { background: var(--lav); color: var(--on); box-shadow: 0 0 0 0 var(--glow); }
+    .btn.p:hover { background: var(--lav2); color: var(--on); transform: translateY(-1px); box-shadow: 0 8px 30px -6px var(--glow); }
+    .btn.g { border: 1px solid rgba(255,255,255,.12); color: var(--text); background: rgba(42,42,47,.5); }
+    .btn.g:hover { border-color: rgba(182,166,240,.5); color: var(--text); }
+    .btn.s { height: 36px; padding: 0 14px; font-size: 14px; }
+
+    header.hero { padding: 96px 0 72px; }
+    .hero .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--lav); border: 1px solid rgba(182,166,240,.3); background: rgba(182,166,240,.08); padding: 5px 12px; border-radius: 99px; }
+    h1 { font-size: clamp(44px, 6vw, 76px); line-height: 1.02; letter-spacing: -.03em; margin: 22px 0 20px; font-weight: 600; }
+    h1 em { font-style: normal; color: var(--lav); }
+    .lead { font-size: 19px; color: var(--soft); max-width: 520px; margin: 0 0 32px; }
+    .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+    .small { font-size: 13px; color: var(--muted); margin-top: 16px; }
+
+    .graph { position: relative; aspect-ratio: 1; border-radius: 20px; background: linear-gradient(180deg, rgba(38,38,43,.9), rgba(28,28,32,.9)); border: 1px solid var(--hair); box-shadow: 0 30px 80px -20px rgba(0,0,0,.6), 0 0 120px -40px var(--glow); }
+    .graph svg { width: 100%; height: 100%; display: block; }
+    .graph .lbl { position: absolute; left: 22px; top: 18px; font-size: 14px; font-weight: 500; }
+    .graph .mk { position: absolute; right: 22px; top: 18px; font-size: 14px; font-weight: 500; letter-spacing: .12em; color: var(--lav); }
+    .graph .nums { position: absolute; left: 22px; right: 22px; bottom: 16px; display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--soft); }
+
+    section { padding: 88px 0; }
+    h2 { font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -.02em; margin: 0 0 14px; font-weight: 600; line-height: 1.1; }
+    .sub { color: var(--soft); font-size: 18px; max-width: 640px; margin: 0 0 44px; }
+    .k { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--lav); margin-bottom: 14px; }
+
+    .feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { background: rgba(32,32,36,.7); border: 1px solid var(--hair); border-radius: 16px; padding: 26px; transition: transform .3s var(--ease), border-color .3s; }
+    .card:hover { transform: translateY(-3px); border-color: rgba(182,166,240,.35); }
+    .card h3 { margin: 16px 0 8px; font-size: 17px; font-weight: 600; }
+    .card p { margin: 0; color: var(--soft); font-size: 15px; }
+    .ic { width: 42px; height: 42px; border-radius: 10px; background: rgba(182,166,240,.12); display: grid; place-items: center; color: var(--lav); }
+
+    .demo { display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: start; }
+    .frame { border-radius: 14px; overflow: hidden; border: 1px solid #2F2F2F; background: #232323; box-shadow: 0 30px 80px -30px rgba(0,0,0,.7); resize: both; width: 100%; height: 560px; min-width: 220px; min-height: 280px; max-width: 100%; display: flex; flex-direction: column; }
+    .frame .tab { height: 30px; flex: none; display: flex; align-items: center; padding: 0 12px; background: #1D1D1D; border-bottom: 1px solid #2F2F2F; font-size: 12px; color: #C8C8C8; gap: 6px; }
+    .frame .tab b { font-weight: 500; color: #E6E6E6; }
+    .frame iframe { flex: 1; width: 100%; border: 0; }
+    .tips { display: grid; gap: 10px; }
+    .tip { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid var(--hair); border-radius: 12px; background: rgba(32,32,36,.6); font-size: 14px; color: var(--soft); }
+    .tip b { color: var(--text); font-weight: 500; }
+    kbd { font: 500 12px Inter, sans-serif; padding: 2px 6px; border-radius: 5px; background: var(--raised); border: 1px solid rgba(255,255,255,.1); color: var(--text); }
+
+    .ess { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .e { padding: 14px; border: 1px solid var(--hair); border-radius: 12px; background: rgba(32,32,36,.6); }
+    .e svg { width: 100%; height: 64px; display: block; }
+    .e span { display: block; font-size: 14px; margin-top: 6px; }
+    .e code { font-size: 12px; color: var(--muted); }
+    .e path { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; transition: stroke .2s; }
+    .e:hover path { stroke: var(--lav); }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
+    .step { position: relative; padding: 26px; border: 1px solid var(--hair); border-radius: 16px; background: rgba(32,32,36,.7); }
+    .step::before { counter-increment: s; content: counter(s); position: absolute; top: -14px; left: 22px; width: 28px; height: 28px; border-radius: 50%; background: var(--lav); color: var(--on); font-weight: 600; font-size: 14px; display: grid; place-items: center; }
+    .step h3 { margin: 6px 0 8px; font-size: 17px; }
+    .step p { margin: 0 0 14px; color: var(--soft); font-size: 15px; }
+    .cmd { display: flex; align-items: center; gap: 10px; background: #0F0F11; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 12px 12px 12px 16px; font: 13px/1.5 "Cascadia Code", Consolas, Menlo, monospace; color: #DCD6F7; overflow-x: auto; }
+    .cmd code { flex: 1; white-space: nowrap; }
+    .cmd button { flex: none; height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid rgba(182,166,240,.4); background: rgba(182,166,240,.1); color: var(--lav); font: 500 12px Inter, sans-serif; cursor: pointer; }
+    .cmd button:hover { background: rgba(182,166,240,.2); }
+    .tabs { display: inline-flex; padding: 4px; border-radius: 10px; background: rgba(32,32,36,.8); border: 1px solid var(--hair); margin-bottom: 24px; }
+    .tabs button { height: 36px; padding: 0 18px; border: 0; border-radius: 7px; background: none; color: var(--soft); font: 500 14px Inter, sans-serif; cursor: pointer; }
+    .tabs button.on { background: var(--lav); color: var(--on); }
+    .pane { display: none; }
+    .pane.on { display: block; }
+    .note { margin-top: 20px; padding: 16px 18px; border-left: 3px solid var(--lav); background: rgba(182,166,240,.06); border-radius: 0 10px 10px 0; color: var(--soft); font-size: 14px; }
+    .note b { color: var(--text); }
+
+    .faq details { border-bottom: 1px solid var(--hair); padding: 18px 0; }
+    .faq summary { cursor: pointer; font-weight: 500; font-size: 17px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+    .faq summary::after { content: "+"; color: var(--lav); font-size: 22px; line-height: 1; transition: transform .3s var(--ease); }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq p { color: var(--soft); margin: 12px 0 0; max-width: 760px; }
+
+    .about { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: center; padding: 40px; border-radius: 24px; border: 1px solid rgba(182,166,240,.25); background: linear-gradient(135deg, rgba(182,166,240,.10), rgba(32,32,36,.6)); }
+    .avatar { position: relative; width: 168px; height: 168px; }
+    .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; position: relative; z-index: 1; border: 3px solid var(--bg2); }
+    .avatar::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(from 0deg, var(--lav), rgba(182,166,240,.1), var(--lav2), rgba(182,166,240,.1), var(--lav)); animation: spin 8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .about h3 { margin: 0; font-size: 30px; letter-spacing: -.02em; }
+    .about h3 span { color: var(--lav); }
+    .about .role { color: var(--muted); font-size: 14px; margin: 4px 0 16px; }
+    .about p { margin: 0 0 12px; color: var(--soft); max-width: 640px; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; color: var(--lav); border: 1px solid rgba(182,166,240,.3); background: rgba(182,166,240,.08); padding: 6px 12px; border-radius: 99px; }
+
+    .socials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .soc { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--hair); background: rgba(32,32,36,.7); color: var(--text); transition: transform .3s var(--ease), border-color .3s, background .3s; }
+    .soc:hover { transform: translateY(-3px); border-color: rgba(182,166,240,.45); background: rgba(182,166,240,.08); color: var(--text); }
+    .soc .si { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center; background: rgba(182,166,240,.12); color: var(--lav); }
+    .soc b { display: block; font-weight: 500; font-size: 15px; }
+    .soc small { color: var(--muted); font-size: 13px; }
+    .soc .go { margin-left: auto; color: var(--muted); transition: transform .3s var(--ease), color .3s; }
+    .soc:hover .go { transform: translateX(3px); color: var(--lav); }
+    .soc.copy { cursor: pointer; font: inherit; text-align: left; width: 100%; }
+    .gaming { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 14px; border: 1px dashed rgba(182,166,240,.3); color: var(--soft); font-size: 14px; }
+    @media (max-width: 900px) { .about { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: 28px; } .about p { margin-left: auto; margin-right: auto; } .socials { grid-template-columns: 1fr; } }
+
+    footer { padding: 48px 0 64px; border-top: 1px solid var(--hair); color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (max-width: 900px) {
+      .hero .wrap, .demo { grid-template-columns: 1fr; }
+      .feat, .steps { grid-template-columns: 1fr; }
+      .ess { grid-template-columns: repeat(2, 1fr); }
+      nav a.l { display: none; }
+      .frame { height: 520px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bgfx"></div>
+
+  <nav>
+    <div class="wrap">
+      <a class="logo" href="#top">
+        <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 26C17 26 15 6 27 6" fill="none" stroke="#B6A6F0" stroke-width="3" stroke-linecap="round"/></svg>
+        Antik
+      </a>
+      <a class="l" href="#features">Features</a>
+      <a class="l" href="#demo">Live demo</a>
+      <a class="l" href="#install">Install</a>
+      <a class="l" href="#faq">FAQ</a>
+      <a class="l" href="#about">About</a>
+      <a class="l" href="#socials">Socials</a>
+      <a class="btn g s" href="https://github.com/Bxldia/antik">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Free &amp; open source &middot; After Effects 2024+</span>
+        <h1>Curves, <em>beautifully</em> simple.</h1>
+        <p class="lead">Antik is a free graph editor panel for After Effects, made for editors. Shape an easing curve, save it to your Collection and put it on your keyframes with one click.</p>
+        <div class="ctas">
+          <a class="btn p" href="#install">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Install Antik
+          </a>
+          <a class="btn g" href="#demo">Try the live demo</a>
+        </div>
+        <p class="small">No account, no license key, no email. Windows ready, Mac in testing.</p>
+      </div>
+      <div class="graph" aria-hidden="true">
+        <span class="lbl" id="hname">Ease In-Out</span>
+        <span class="mk">Antik</span>
+        <svg viewBox="0 0 400 400">
+          <g stroke="rgba(255,255,255,.05)">
+            <line x1="70" x2="330" y1="90" y2="90"/><line x1="70" x2="330" y1="155" y2="155"/><line x1="70" x2="330" y1="220" y2="220"/><line x1="70" x2="330" y1="285" y2="285"/><line x1="70" x2="330" y1="350" y2="350"/>
+            <line x1="70" x2="70" y1="90" y2="350"/><line x1="135" x2="135" y1="90" y2="350"/><line x1="200" x2="200" y1="90" y2="350"/><line x1="265" x2="265" y1="90" y2="350"/><line x1="330" x2="330" y1="90" y2="350"/>
+          </g>
+          <path id="hghost" fill="none" stroke="rgba(236,232,225,.22)" stroke-width="2" stroke-dasharray="5 5"/>
+          <line id="hl1" stroke="#B6A6F0" stroke-opacity=".55" stroke-width="1.5"/>
+          <line id="hl2" stroke="#B6A6F0" stroke-opacity=".55" stroke-width="1.5"/>
+          <path id="hcv" fill="none" stroke="#ECE8E1" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="70" cy="350" r="4.5" fill="#ECE8E1"/><circle cx="330" cy="90" r="4.5" fill="#ECE8E1"/>
+          <circle id="hdot" r="6" fill="#B6A6F0"/>
+          <circle id="hh1" r="9" fill="#B6A6F0" stroke="#18181B" stroke-width="3"/>
+          <circle id="hh2" r="9" fill="#B6A6F0" stroke="#18181B" stroke-width="3"/>
+        </svg>
+        <div class="nums" id="hnums"></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="what">
+    <div class="wrap reveal">
+      <div class="k">What is Antik</div>
+      <h2>One tool, done really well.</h2>
+      <p class="sub">After Effects' own graph editor is slow for fast edits: speed and influence are hard to read, and every curve is dragged by hand again and again. Antik turns it into a simple 0-to-1 curve you shape once, keep forever and apply with one click. It is a pure graph tool, nothing else, and its main feature is that it feels good to use.</p>
+    </div>
+  </section>
+
+  <section id="features" style="padding-top:0">
+    <div class="wrap">
+      <div class="feat">
+        <div class="card reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 20C13 20 11 4 21 4"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Shape and apply</h3><p>Drag two handles, click Apply. Antik converts the curve into exact keyframe speed and influence, tested in After Effects 2026.</p></div>
+        <div class="card reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></div><h3>Your Collection</h3><p>Save any curve with the star or <kbd>Ctrl</kbd>+<kbd>S</kbd>. It stays across updates, and you can export and share it.</p></div>
+        <div class="card reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18h16M4 6h16" opacity=".5"/><path d="M4 19C12 19 12 5 20 5"/></svg></div><h3>Edge snap</h3><p>Handles lock onto 0 and 1, so you only overshoot on purpose. Hold <kbd>Alt</kbd> to drag freely.</p></div>
+        <div class="card reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 3"><path d="M3 20C9 20 15 4 21 4"/></svg></div><h3>Previous curve</h3><p>The curve you had before stays as a faint dashed line, so you always see before and now.</p></div>
+        <div class="card reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></div><h3>Read from AE</h3><p>Pull the curve of your selected keyframes into Antik, tweak it and put it back.</p></div>
+        <div class="card reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-4 4 3 4-5 5 4"/></svg></div><h3>Your background</h3><p>Pick a photo for the panel and set how visible and how blurred it is. Calm stills only, no busy video.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="k">Live demo</div>
+        <h2>Try it right here.</h2>
+        <p class="sub">This is the real panel running in your browser. Drag the corner of the frame to see how Antik responds to its panel size, just like in After Effects.</p>
+      </div>
+      <div class="demo reveal">
+        <div class="frame">
+          <div class="tab"><b>Antik</b><span style="margin-left:auto;color:#8F8F8F">&equiv;</span></div>
+          <iframe src="demo.html" title="Antik live demo" loading="lazy"></iframe>
+        </div>
+        <div class="tips">
+          <div class="tip"><span>&#9679;</span><span><b>Drag a handle.</b> Past 1 or below 0 it sticks first; keep pulling to overshoot, or hold <kbd>Alt</kbd>.</span></div>
+          <div class="tip"><span>&#9679;</span><span><b>Click a preset.</b> The curve morphs, the old one stays dashed.</span></div>
+          <div class="tip"><span>&#9679;</span><span><b>Right-click the graph</b> for undo, reverse, copy as CSS and paste.</span></div>
+          <div class="tip"><span>&#9679;</span><span><b>Click the numbers</b> to type a curve, or paste <code>cubic-bezier(...)</code>.</span></div>
+          <div class="tip"><span>&#9679;</span><span><b>Press <kbd>Ctrl</kbd>+<kbd>S</kbd></b> to save it to your Collection.</span></div>
+          <div class="tip"><span>&#9679;</span><span><b>Open the gear</b> for edge snap, auto-apply, animations and your background photo.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="essentials" style="padding-top:0">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="k">Essentials</div>
+        <h2>Eight curves. Not eighty.</h2>
+        <p class="sub">Antik ships only the best-known, most useful curves. Everything else is yours to collect.</p>
+      </div>
+      <div class="ess reveal" id="ess"></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="k">Install</div>
+        <h2>Installed in under a minute.</h2>
+        <p class="sub">No ZXP installer, no admin rights. One command or one double-click.</p>
+      </div>
+      <div class="reveal">
+        <div class="tabs" role="tablist">
+          <button class="on" data-p="win" role="tab">Windows</button>
+          <button data-p="mac" role="tab">macOS</button>
+          <button data-p="manual" role="tab">Manual</button>
+        </div>
+
+        <div class="pane on" id="p-win">
+          <div class="steps">
+            <div class="step">
+              <h3>Open PowerShell</h3>
+              <p>Press <kbd>Win</kbd>, type <b>PowerShell</b>, press <kbd>Enter</kbd>. No admin needed.</p>
+            </div>
+            <div class="step">
+              <h3>Paste this line</h3>
+              <p>It downloads Antik from GitHub and installs it for your user.</p>
+              <div class="cmd"><code>irm https://raw.githubusercontent.com/Bxldia/antik/main/install.ps1 | iex</code><button data-copy>Copy</button></div>
+            </div>
+            <div class="step">
+              <h3>Open it in AE</h3>
+              <p>Restart After Effects, then <b>Window &rsaquo; Extensions &rsaquo; Antik</b>.</p>
+            </div>
+          </div>
+          <div class="note"><b>Prefer clicking?</b> <a href="https://github.com/Bxldia/antik/archive/refs/heads/main.zip">Download the ZIP</a>, unzip it and double-click <b>install.cmd</b>. To remove Antik, double-click <b>uninstall.cmd</b>.</div>
+        </div>
+
+        <div class="pane" id="p-mac">
+          <div class="steps">
+            <div class="step">
+              <h3>Open Terminal</h3>
+              <p>Press <kbd>Cmd</kbd>+<kbd>Space</kbd>, type <b>Terminal</b>, press <kbd>Return</kbd>.</p>
+            </div>
+            <div class="step">
+              <h3>Paste this line</h3>
+              <p>It installs Antik for your user.</p>
+              <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/Bxldia/antik/main/install.sh | bash</code><button data-copy>Copy</button></div>
+            </div>
+            <div class="step">
+              <h3>Open it in AE</h3>
+              <p>Restart After Effects, then <b>Window &rsaquo; Extensions &rsaquo; Antik</b>.</p>
+            </div>
+          </div>
+          <div class="note"><b>Mac is not tested yet.</b> The code is written Mac-ready, but nobody has run it on a Mac so far. If you try it, please <a href="https://github.com/Bxldia/antik/issues/new?template=mac_test.md">tell us how it went</a>.</div>
+        </div>
+
+        <div class="pane" id="p-manual">
+          <div class="steps">
+            <div class="step">
+              <h3>Copy the folder</h3>
+              <p>Copy the <b>extension</b> folder from the ZIP to<br><code>%APPDATA%\Adobe\CEP\extensions\antik</code><br>(Mac: <code>~/Library/Application Support/Adobe/CEP/extensions/antik</code>).</p>
+            </div>
+            <div class="step">
+              <h3>Allow unsigned panels</h3>
+              <p>Windows: in the registry key <code>HKCU\Software\Adobe\CSXS.11</code> (and .12) add the string <code>PlayerDebugMode</code> = <code>1</code>.<br>Mac: <code>defaults write com.adobe.CSXS.12 PlayerDebugMode 1</code></p>
+            </div>
+            <div class="step">
+              <h3>Open it in AE</h3>
+              <p>Restart After Effects, then <b>Window &rsaquo; Extensions &rsaquo; Antik</b>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap faq reveal">
+      <div class="k">FAQ</div>
+      <h2>Good questions.</h2>
+      <details><summary>Is Antik really free?</summary><p>Yes. No license key, no account, no subscription, no email. The code is open source under the MIT license.</p></details>
+      <details><summary>Which After Effects versions work?</summary><p>After Effects 2024 and newer. Antik was built and tested on After Effects 2026 (26.2) on Windows.</p></details>
+      <details><summary>Why does the installer change "PlayerDebugMode"?</summary><p>Antik is not shipped as a signed ZXP package yet. After Effects only loads unsigned panels when this setting is on. It is set for your user only, other panels use the same setting, and it can be switched back at any time. A signed package is planned.</p></details>
+      <details><summary>Can I undo an Apply?</summary><p>Yes. Every Apply is one step in After Effects' own undo, so <kbd>Ctrl</kbd>+<kbd>Z</kbd> in AE takes it back. Inside the panel, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes curve edits.</p></details>
+      <details><summary>Where is my Collection stored?</summary><p>In <code>%APPDATA%\Antik</code> on Windows and <code>~/Library/Application Support/Antik</code> on Mac, outside the extension, so updates never touch it. Export it from the settings to back it up.</p></details>
+      <details><summary>What about overshoot on opacity?</summary><p>Properties with fixed limits, like opacity, can't go past them. Antik asks once: clamp the curve for those properties, or skip them.</p></details>
+    </div>
+  </section>
+
+  <section id="about" style="padding-top:0">
+    <div class="wrap reveal">
+      <div class="k">About</div>
+      <div class="about">
+        <div class="avatar"><img src="https://github.com/Bxldia.png?size=400" alt="Bel (exyzua)" width="168" height="168" loading="lazy"></div>
+        <div>
+          <h3>Hey, I'm <span>Bel</span>.</h3>
+          <div class="role">AMV editor &middot; exyzua &middot; creator of Antik</div>
+          <p>I've been editing AMVs for many years, and with every edit I try to get a little better. Along the way, different extensions have helped me simplify my workflow.</p>
+          <p>I always wanted to build something of my own. With the help of AI, I made that possible, and Antik is the result: my own extension, free for everyone.</p>
+          <span class="badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+            Built with the help of AI (Claude by Anthropic). Every line is open on GitHub.
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="socials">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="k">Socials</div>
+        <h2>Find me here.</h2>
+        <p class="sub">Edits, presets and everything else I make.</p>
+      </div>
+      <div class="socials reveal">
+        <a class="soc" href="https://www.youtube.com/@exyzua" target="_blank" rel="noopener">
+          <span class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z"/></svg></span>
+          <span><b>YouTube</b><small>@exyzua</small></span><span class="go">&rarr;</span>
+        </a>
+        <a class="soc" href="https://www.tiktok.com/@exyzua" target="_blank" rel="noopener">
+          <span class="si"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.3 6.3 0 1 0 5.4 6.3V8.6a7.9 7.9 0 0 0 4.6 1.5V6.7a4.6 4.6 0 0 1-4.6-4.7z"/></svg></span>
+          <span><b>TikTok</b><small>@exyzua</small></span><span class="go">&rarr;</span>
+        </a>
+        <a class="soc" href="https://www.instagram.com/exyzua/" target="_blank" rel="noopener">
+          <span class="si"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+          <span><b>Instagram</b><small>@exyzua</small></span><span class="go">&rarr;</span>
+        </a>
+        <a class="soc" href="https://payhip.com/exyzua" target="_blank" rel="noopener">
+          <span class="si"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>
+          <span><b>Payhip</b><small>payhip.com/exyzua</small></span><span class="go">&rarr;</span>
+        </a>
+        <button class="soc copy" type="button" id="discord" title="Copy Discord username">
+          <span class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 0 13.6.3 18.1a19.9 19.9 0 0 0 6 3l1.3-2a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4a12.9 12.9 0 0 1-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8.5 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg></span>
+          <span><b>Discord</b><small id="dtext">@bxldia &middot; click to copy</small></span><span class="go">&#10697;</span>
+        </button>
+        <a class="soc" href="https://linktr.ee/exyzua" target="_blank" rel="noopener">
+          <span class="si"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22V12M12 12l-6-6M12 12l6-6M12 12H4M12 12h8"/></svg></span>
+          <span><b>Linktree</b><small>linktr.ee/exyzua</small></span><span class="go">&rarr;</span>
+        </a>
+        <div class="gaming">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B6A6F0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/></svg>
+          <span>I also run a <b style="color:var(--text);font-weight:500">gaming channel</b> under a different name.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>&copy; 2026 Created by exyzua &middot; MIT License</span>
+      <span><a href="https://github.com/Bxldia/antik">GitHub</a> &middot; <a href="https://github.com/Bxldia/antik/issues">Report a bug</a> &middot; <a href="https://github.com/Bxldia/antik/blob/main/CHANGELOG.md">Changelog</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var ESS = [["Linear",[.25,.25,.75,.75]],["Easy Ease",[.33,0,.67,1]],["Ease In",[.32,0,.67,0]],["Ease Out",[.33,1,.68,1]],["Ease In-Out",[.65,0,.35,1]],["Expo Out",[.16,1,.3,1]],["Velocity",[.85,0,.15,1]],["Back Out",[.34,1.56,.64,1]]];
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* Essentials grid */
+      var box = document.getElementById("ess");
+      ESS.forEach(function (e) {
+        var k = e[1], lo = Math.min(0, k[1], k[3]), hi = Math.max(1, k[1], k[3]);
+        var m = function (x, y) { return (10 + x * 180) + " " + (58 - (y - lo) / (hi - lo) * 50); };
+        box.insertAdjacentHTML("beforeend", '<div class="e"><svg viewBox="0 0 200 64"><path d="M' + m(0,0) + ' C' + m(k[0],k[1]) + ' ' + m(k[2],k[3]) + ' ' + m(1,1) + '"/></svg><span>' + e[0] + '</span><code>' + k.join(", ") + '</code></div>');
+      });
+
+      /* Hero graph: morphs through the essentials */
+      var $ = function (id) { return document.getElementById(id); };
+      var px = function (x) { return 70 + x * 260; }, py = function (y) { return 350 - y * 260; };
+      var bez = function (a, b, s) { var u = 1 - s; return 3*a*s*u*u + 3*b*s*s*u + s*s*s; };
+      var path = function (c) { return "M70 350 C" + px(c[0]) + " " + py(c[1]) + " " + px(c[2]) + " " + py(c[3]) + " 330 90"; };
+      var cur = ESS[4][1].slice(), idx = 4, prev = null;
+      function draw(now) {
+        $("hcv").setAttribute("d", path(cur));
+        $("hghost").setAttribute("d", prev ? path(prev) : "");
+        [["hh1","hl1",0,70,350],["hh2","hl2",2,330,90]].forEach(function (h) {
+          var X = px(cur[h[2]]), Y = py(cur[h[2]+1]);
+          $(h[0]).setAttribute("cx", X); $(h[0]).setAttribute("cy", Y);
+          $(h[1]).setAttribute("x1", h[3]); $(h[1]).setAttribute("y1", h[4]); $(h[1]).setAttribute("x2", X); $(h[1]).setAttribute("y2", Y);
+        });
+        var t = Math.min(((now || 0) % 2000) / 1500, 1), lo = 0, hi = 1, s = t;
+        for (var i = 0; i < 24; i++) { s = (lo + hi) / 2; if (bez(cur[0], cur[2], s) < t) lo = s; else hi = s; }
+        $("hdot").setAttribute("cx", px(bez(cur[0], cur[2], s))); $("hdot").setAttribute("cy", py(bez(cur[1], cur[3], s)));
+        $("hnums").innerHTML = cur.map(function (v) { return "<span>" + v.toFixed(2) + "</span>"; }).join("");
+        if (!reduce) requestAnimationFrame(draw);
+      }
+      function next() {
+        idx = (idx + 1) % ESS.length;
+        prev = cur.slice();
+        var from = cur.slice(), to = ESS[idx][1], st = performance.now();
+        $("hname").textContent = ESS[idx][0];
+        (function step(n) {
+          var k = Math.min((n - st) / 600, 1), e = 1 - Math.pow(1 - k, 4);
+          cur = from.map(function (v, i) { return v + (to[i] - v) * e; });
+          if (k < 1) requestAnimationFrame(step);
+        })(st);
+      }
+      draw(0);
+      if (!reduce) setInterval(next, 3200);
+
+      /* Install tabs and copy buttons */
+      document.querySelectorAll(".tabs button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
+          document.querySelectorAll(".pane").forEach(function (p) { p.classList.toggle("on", p.id === "p-" + b.dataset.p); });
+        });
+      });
+      document.querySelectorAll("[data-copy]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var text = b.parentNode.querySelector("code").textContent;
+          navigator.clipboard.writeText(text).then(function () {
+            b.textContent = "Copied";
+            setTimeout(function () { b.textContent = "Copy"; }, 1400);
+          });
+        });
+      });
+      if (/Mac/i.test(navigator.platform)) document.querySelector('[data-p="mac"]').click();
+      document.getElementById("discord").addEventListener("click", function () {
+        var t = document.getElementById("dtext");
+        navigator.clipboard.writeText("bxldia").then(function () {
+          t.textContent = "Copied: bxldia";
+          setTimeout(function () { t.innerHTML = "@bxldia &middot; click to copy"; }, 1600);
+        });
+      });
+
+      /* Reveal on scroll */
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+      }, { threshold: 0.12 });
+      document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+</body>
+</html>

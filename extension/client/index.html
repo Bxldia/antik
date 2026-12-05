@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antik</title>
+  <link rel="stylesheet" href="css/antik.css">
+</head>
+<body>
+  <div id="ak" class="ak">
+    <div id="bg" class="bg" aria-hidden="true"></div>
+    <div id="scrim" class="scrim" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <header class="head">
+        <button class="arr" id="prev" aria-label="Previous curve">&#8249;</button>
+        <span class="name" id="nm">Ease In-Out</span>
+        <button class="arr" id="next" aria-label="Next curve">&#8250;</button>
+        <span class="mark">Antik</span>
+        <button class="gear" id="gear" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.9.4 1.9 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.9-3 1.9-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.3 2.4-2.4 1 .6 2.3.1 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </header>
+
+      <main class="body" id="body">
+        <section class="left" id="left">
+          <div class="card">
+            <svg id="g" viewBox="0 0 240 240" role="img" aria-label="Curve graph">
+              <g id="grid" class="grid-lines"></g>
+              <line id="e1" class="edge" x1="14" x2="226"/>
+              <line id="e0" class="edge" x1="14" x2="226"/>
+              <path id="ghost" class="ghost-curve"/>
+              <line id="l1" class="stick"/>
+              <line id="l2" class="stick"/>
+              <path id="cv" class="curve" pathLength="1"/>
+              <circle id="dot" class="dot"/>
+              <circle id="p0" class="end"/>
+              <circle id="p1" class="end"/>
+              <circle id="r1" class="halo"/>
+              <circle id="r2" class="halo"/>
+              <circle id="h1" class="handle" data-i="0"/>
+              <circle id="h2" class="handle" data-i="2"/>
+            </svg>
+          </div>
+
+          <div class="row">
+            <button class="nums" id="nums" title="Click to type values"></button>
+            <input class="numin" id="numin" spellcheck="false" aria-label="Curve values">
+            <button class="icon" id="read" title="Read curve from selected keyframes" aria-label="Read curve from After Effects">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+            </button>
+            <button class="icon star" id="star" title="Save to Collection (Ctrl+S)" aria-label="Save to Collection">&#9734;</button>
+          </div>
+
+          <div class="saverow" id="saverow">
+            <div class="saveline">
+              <input class="nin" id="nin" maxlength="40" spellcheck="false" aria-label="Curve name">
+              <button class="ghost" id="nok">Save</button>
+            </div>
+            <span class="nerr" id="nerr"></span>
+          </div>
+
+          <button class="apply" id="ap" title="Shift: ease in only · Alt: ease out only"><span id="apl">Apply</span></button>
+        </section>
+
+        <section class="right" id="right">
+          <div class="lbl">Essentials</div>
+          <div class="grid" id="ess"></div>
+          <div class="lbl lbl-gap">Collection</div>
+          <div class="grid" id="col"></div>
+          <div class="empty" id="empty">Save a curve with &#9734; to collect it here.</div>
+        </section>
+      </main>
+
+      <section class="set" id="set" aria-label="Settings">
+        <div class="setrow">
+          <span>Edge snap<small>Alt while dragging = free</small></span>
+          <button class="sw" id="snap" role="switch" aria-label="Edge snap"></button>
+        </div>
+        <div class="setrow">
+          <span>Auto-apply<small>Every change goes straight to AE</small></span>
+          <button class="sw" id="auto" role="switch" aria-label="Auto-apply"></button>
+        </div>
+        <div class="setrow">
+          <span>Reduce animations</span>
+          <button class="sw" id="reduce" role="switch" aria-label="Reduce animations"></button>
+        </div>
+        <div class="hair"></div>
+        <div class="setlabel">Background</div>
+        <div class="btns">
+          <button class="ghost" id="pick">Choose photo</button>
+          <button class="ghost" id="rm">Remove</button>
+          <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+        </div>
+        <div>
+          <div class="slhead"><span>Visibility</span><span id="opv"></span></div>
+          <div class="sl" id="op" tabindex="0" role="slider" aria-label="Visibility" aria-valuemin="0" aria-valuemax="100"><div class="tr"></div><div class="fi"></div><div class="th"></div></div>
+        </div>
+        <div>
+          <div class="slhead"><span>Blur</span><span id="blv"></span></div>
+          <div class="sl" id="bl" tabindex="0" role="slider" aria-label="Blur" aria-valuemin="0" aria-valuemax="40"><div class="tr"></div><div class="fi"></div><div class="th"></div></div>
+        </div>
+        <div class="hair"></div>
+        <div class="setlabel">Collection</div>
+        <div class="btns">
+          <button class="ghost" id="exp">Export</button>
+          <button class="ghost" id="imp">Import</button>
+          <input type="file" id="impfile" accept="application/json,.json" hidden>
+        </div>
+        <div class="credit">&copy; Created by exyzua</div>
+      </section>
+    </div>
+
+    <div class="prompt" id="prompt" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+      <div class="pcard">
+        <div class="ptitle" id="ptitle">This curve overshoots</div>
+        <p class="ptext" id="ptext"></p>
+        <div class="pbtns">
+          <button class="ghost" id="pcancel">Cancel</button>
+          <button class="ghost" id="pskip">Skip</button>
+          <button class="ghost primary" id="pclamp">Clamp</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu" id="menu" role="menu"></div>
+    <div class="toast" id="toast" role="status"><span id="ttext"></span><button id="tact"></button></div>
+  </div>
+
+  <script src="js/curve.js"></script>
+  <script src="js/bridge.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
