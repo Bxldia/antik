@@ -135,33 +135,6 @@ button { font: inherit; color: inherit; }
   transition: color 0.2s, border-color 0.2s;
 }
 .gear:hover, .gear.on { color: var(--lav); border-color: rgba(182, 166, 240, 0.35); }
-
-/* 2 / 4 keyframes switch */
-.kmode {
-  flex: none;
-  display: flex;
-  padding: 2px;
-  gap: 2px;
-  border: 1px solid var(--hair);
-  border-radius: 8px;
-  background: rgba(32, 32, 36, 0.6);
-}
-.kmode button {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 5px;
-  border: none;
-  border-radius: 6px;
-  background: none;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s var(--ease), color 0.2s;
-}
-.kmode button:hover { color: var(--text); }
-.kmode button.on { background: var(--lav); color: var(--on-lav); }
-.ak.setopen .kmode { display: none; }
 .gear svg { transition: transform 0.4s var(--ease); }
 .gear.on svg { transform: rotate(90deg); }
 
@@ -214,19 +187,6 @@ button { font: inherit; color: inherit; }
 .halo.on { opacity: 1; }
 .handle { fill: var(--lav); stroke: var(--bg); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab; }
 .handle:active { cursor: grabbing; }
-
-/* 4-key mode: the 2-key graph parts hide, the four.js group shows */
-.four { display: none; }
-.ak.k4 .four { display: inline; }
-.ak.k4 #cv, .ak.k4 #ghost, .ak.k4 #dot, .ak.k4 #p0, .ak.k4 #p1,
-.ak.k4 #l1, .ak.k4 #l2, .ak.k4 #r1, .ak.k4 #r2, .ak.k4 #h1, .ak.k4 #h2 { display: none; }
-.four .ghost-curve { opacity: 1; }
-.four .guide { stroke: rgba(255, 255, 255, 0.1); stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
-.four .end.mid { fill: var(--bg); stroke: var(--text); stroke-width: 1.6; vector-effect: non-scaling-stroke; cursor: pointer; }
-.ak.k4 .star, .ak.k4 .lbl-gap, .ak.k4 #col, .ak.k4 #empty { display: none !important; }
-.ak.k4 .nums { cursor: default; justify-content: flex-start; color: var(--soft); }
-.ak.k4 .nums:hover { border-color: transparent; }
-.nums .src { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
 
 /* Number row, read and save */
 .row { display: flex; align-items: center; gap: 6px; height: 28px; }
@@ -519,10 +479,6 @@ button { font: inherit; color: inherit; }
         <button class="arr" id="prev" aria-label="Previous curve">&#8249;</button>
         <span class="name" id="nm">Ease In-Out</span>
         <button class="arr" id="next" aria-label="Next curve">&#8250;</button>
-        <div class="kmode" role="group" aria-label="Keyframes">
-          <button id="k2" class="on" title="Curve between 2 keyframes">2</button>
-          <button id="k4" title="4-key mode: one curve across several keyframes in a row (3 to 8), e.g. zoom in, hold, zoom out">4</button>
-        </div>
         <span class="mark"><svg class="logo" viewBox="8 10 48 44" width="15" height="14" aria-hidden="true"><path d="M12 50C28 50 24 14 32 14S36 50 52 50" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><path d="M21 38H43" stroke="currentColor" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/><circle cx="21" cy="38" r="4" fill="#ECE8E1"/><circle cx="43" cy="38" r="4" fill="#ECE8E1"/></svg><span class="wm">Antik</span></span>
         <button class="gear" id="gear" aria-label="Settings" title="Settings">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.9.4 1.9 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.9-3 1.9-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.3 2.4-2.4 1 .6 2.3.1 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -571,7 +527,7 @@ button { font: inherit; color: inherit; }
         </section>
 
         <section class="right" id="right">
-          <div class="lbl" id="esslbl">Essentials</div>
+          <div class="lbl">Essentials</div>
           <div class="grid" id="ess"></div>
           <div class="lbl lbl-gap">Collection</div>
           <div class="grid" id="col"></div>
@@ -820,9 +776,6 @@ button { font: inherit; color: inherit; }
 
   /* A tiny stand-in for After Effects, so the demo page can show what happens. */
   function demoHost(script) {
-    if (script.indexOf("antik.apply4") === 0) {
-      return JSON.stringify({ ok: true, demo: true, segments: 3 });
-    }
     if (script.indexOf("antik.apply") === 0) {
       return JSON.stringify({ ok: true, demo: true, segments: 1 });
     }
@@ -940,514 +893,6 @@ button { font: inherit; color: inherit; }
 </script>
   <script>
 /*
- * Antik 4-key mode: one curve across several keyframes (usually 4, 3 to 8 work).
- * The points are the real keyframes (x = time, y = value, both normalized to 0..1, see the host's
- * layout4). Only the handles are edited. Every key has an incoming and an outgoing handle:
- *   influence = share of its segment's time (0..1), slope = steepness in graph units.
- * Middle keys are "linked" (smooth: one slope on both sides) unless Alt breaks them.
- * State: { L: { n, x[], y[], src }, H: [inI, inS, outI, outS] per key, links: [bool] per key }.
- */
-(function (root) {
-  "use strict";
-
-  /* Shown until real keys are read: in, hold, out (a zoom in and back out) */
-  var EXAMPLE = { n: 4, x: [0, 0.3, 0.7, 1], y: [0, 1, 1, 0], src: "" };
-
-  var PRESETS = [
-    { id: "smooth", name: "Smooth" },
-    { id: "easy", name: "Easy Ease" },
-    { id: "ramp", name: "Speed Ramp" },
-    { id: "soft", name: "Soft Ends" },
-    { id: "linear", name: "Linear" }
-  ];
-
-  /* ---------- Maths (no DOM) ---------- */
-  function width(L, i) { return L.x[i + 1] - L.x[i]; }
-
-  function segSlopes(L) {
-    var m = [];
-    for (var i = 0; i < L.n - 1; i++) m.push((L.y[i + 1] - L.y[i]) / width(L, i));
-    return m;
-  }
-
-  /* Slope through a middle key that never makes the curve overshoot its neighbours (monotone, like AE's auto bezier). */
-  function through(L, m, k, f) {
-    var a = m[k - 1];
-    var b = m[k];
-    if (a * b <= 0) return 0;
-    var c = f * (L.y[k + 1] - L.y[k - 1]) / (L.x[k + 1] - L.x[k - 1]);
-    var lim = 3 * Math.min(Math.abs(a), Math.abs(b));
-    return Math.max(-lim, Math.min(lim, c));
-  }
-
-  function generate(id, L) {
-    var m = segSlopes(L);
-    var H = [];
-    var links = [];
-    for (var k = 0; k < L.n; k++) {
-      var end = k === 0 || k === L.n - 1;
-      var mi = k > 0 ? m[k - 1] : 0;
-      var mo = k < L.n - 1 ? m[k] : 0;
-      var inf, si, so;
-      if (id === "easy") { inf = 1 / 3; si = so = 0; }
-      else if (id === "linear") { inf = 1 / 3; si = mi; so = mo; }
-      else if (id === "ramp") {
-        if (end) { inf = 0.3; si = 1.6 * mi; so = 1.6 * mo; } else { inf = 0.55; si = so = through(L, m, k, 0.15); }
-      } else if (id === "soft") {
-        if (end) { inf = 0.7; si = so = 0; } else { inf = 0.25; si = so = through(L, m, k, 1.3); }
-      } else {
-        if (end) { inf = 0.45; si = so = 0; } else { inf = 1 / 3; si = so = through(L, m, k, 1); }
-      }
-      H.push(inf, si, inf, so);
-      links.push(!end && Math.abs(si - so) < 1e-9);
-    }
-    return { H: H, links: links };
-  }
-
-  function copyL(L) { return { n: L.n, x: L.x.slice(), y: L.y.slice(), src: L.src || "" }; }
-  function copy(s) { return { L: copyL(s.L), H: s.H.slice(), links: s.links.slice() }; }
-
-  function make(id, L) {
-    var g = generate(id, L);
-    return { L: copyL(L), H: g.H, links: g.links };
-  }
-
-  function keyOf(s) {
-    return s.L.n + "|" + s.H.map(function (v) { return v.toFixed(3); }).join(",") + "|" + s.links.join(",");
-  }
-
-  function sameLayout(a, b) {
-    if (a.n !== b.n) return false;
-    for (var i = 0; i < a.n; i++) if (Math.abs(a.x[i] - b.x[i]) > 1e-4 || Math.abs(a.y[i] - b.y[i]) > 1e-4) return false;
-    return true;
-  }
-
-  /* Same curve within a small tolerance (values read back from AE are never exactly equal) */
-  function near(a, b) {
-    if (a.L.n !== b.L.n) return false;
-    /* skip the sides that don't exist: in of the first key, out of the last */
-    for (var i = 2; i < a.H.length - 2; i++) if (Math.abs(a.H[i] - b.H[i]) > 2e-3) return false;
-    for (var k = 0; k < a.links.length; k++) if (a.links[k] !== b.links[k]) return false;
-    return true;
-  }
-
-  function presetOf(s) {
-    for (var i = 0; i < PRESETS.length; i++) if (near(make(PRESETS[i].id, s.L), s)) return PRESETS[i];
-    return null;
-  }
-
-  function handleIn(s, k) {
-    var w = width(s.L, k - 1) * s.H[4 * k];
-    return { x: s.L.x[k] - w, y: s.L.y[k] - s.H[4 * k + 1] * w };
-  }
-
-  function handleOut(s, k) {
-    var w = width(s.L, k) * s.H[4 * k + 2];
-    return { x: s.L.x[k] + w, y: s.L.y[k] + s.H[4 * k + 3] * w };
-  }
-
-  function bez(a, b, c, d, t) {
-    var m = 1 - t;
-    return a * m * m * m + 3 * b * t * m * m + 3 * c * t * t * m + d * t * t * t;
-  }
-
-  /* The cubic of segment i as four points. */
-  function segment(s, i) {
-    return [{ x: s.L.x[i], y: s.L.y[i] }, handleOut(s, i), handleIn(s, i + 1), { x: s.L.x[i + 1], y: s.L.y[i + 1] }];
-  }
-
-  /* Point on the curve at time x (0..1). */
-  function pointAt(s, x) {
-    var i = 0;
-    while (i < s.L.n - 2 && x > s.L.x[i + 1]) i++;
-    var p = segment(s, i);
-    var lo = 0, hi = 1, t = 0.5;
-    for (var j = 0; j < 30; j++) {
-      t = (lo + hi) / 2;
-      if (bez(p[0].x, p[1].x, p[2].x, p[3].x, t) < x) lo = t; else hi = t;
-    }
-    return { x: x, y: bez(p[0].y, p[1].y, p[2].y, p[3].y, t) };
-  }
-
-  /* Lowest and highest y of points, handles and curve (for fitting the view). */
-  function extent(s) {
-    var lo = 0, hi = 1;
-    for (var i = 0; i < s.L.n - 1; i++) {
-      var p = segment(s, i);
-      for (var j = 0; j < 4; j++) { lo = Math.min(lo, p[j].y); hi = Math.max(hi, p[j].y); }
-    }
-    return { lo: lo, hi: hi };
-  }
-
-  /*
-   * Fit the curve onto another layout (the real keys in AE). A preset is rebuilt for the new layout;
-   * a custom curve keeps its influences and scales each slope by how much steeper its segment became.
-   */
-  function adapt(s, L) {
-    var p = presetOf(s);
-    if (p || s.L.n !== L.n) return make(p ? p.id : "smooth", L);
-    var m0 = segSlopes(s.L);
-    var m1 = segSlopes(L);
-    var f = function (i) { return Math.abs(m0[i]) > 1e-3 && Math.abs(m1[i]) > 1e-3 ? m1[i] / m0[i] : 1; };
-    var out = { L: copyL(L), H: s.H.slice(), links: s.links.slice() };
-    for (var k = 0; k < L.n; k++) {
-      var fi = k > 0 ? f(k - 1) : 1;
-      var fo = k < L.n - 1 ? f(k) : 1;
-      if (s.links[k]) fi = fo = (fi + fo) / 2;
-      out.H[4 * k + 1] *= fi;
-      out.H[4 * k + 3] *= fo;
-    }
-    return out;
-  }
-
-  function validLayout(r) {
-    if (!r || typeof r.n !== "number" || r.n < 3 || r.n > 8 || !(r.x instanceof Array) || !(r.y instanceof Array)) return false;
-    if (r.x.length !== r.n || r.y.length !== r.n) return false;
-    for (var i = 0; i < r.n; i++) {
-      if (!isFinite(r.x[i]) || !isFinite(r.y[i])) return false;
-      if (i > 0 && r.x[i] - r.x[i - 1] < 1e-6) return false;
-    }
-    return true;
-  }
-
-  /* ---------- Panel part ---------- */
-  function create(ctx) {
-    var NS = "http://www.w3.org/2000/svg";
-    var svg = ctx.svg;
-    var cur = make("smooth", EXAMPLE);
-    var goal = null;
-    var ghost = null;
-    var hist = [];
-    var fut = [];
-    var drag = null;
-    var morphId = 0;
-    var els = null;
-
-    function el(tag, cls, parent) {
-      var e = document.createElementNS(NS, tag);
-      if (cls) e.setAttribute("class", cls);
-      parent.appendChild(e);
-      return e;
-    }
-
-    var group = el("g", "four", svg);
-
-    /* Build the SVG elements for n keys */
-    function build(n) {
-      group.innerHTML = "";
-      els = { guides: [], sticks: [], points: [], handles: [] };
-      for (var k = 1; k < n - 1; k++) els.guides.push(el("line", "guide", group));
-      els.ghost = el("path", "ghost-curve on", group);
-      for (k = 0; k < 2 * n - 2; k++) els.sticks.push(el("line", "stick", group));
-      els.curve = el("path", "curve", group);
-      els.dot = el("circle", "dot", group);
-      for (k = 0; k < n; k++) {
-        var pt = el("circle", "end" + (k > 0 && k < n - 1 ? " mid" : ""), group);
-        pt.dataset.k = k;
-        els.points.push(pt);
-      }
-      els.halo = el("circle", "halo", group);
-      for (k = 0; k < n; k++) {
-        ["in", "out"].forEach(function (side) {
-          if ((side === "in" && k === 0) || (side === "out" && k === n - 1)) return;
-          var h = el("circle", "handle", group);
-          h.dataset.k = k;
-          h.dataset.side = side;
-          els.handles.push(h);
-        });
-      }
-      els.n = n;
-    }
-
-    function pathOf(s) {
-      var X = ctx.px, Y = ctx.py;
-      var d = "M" + X(s.L.x[0]) + " " + Y(s.L.y[0]);
-      for (var i = 0; i < s.L.n - 1; i++) {
-        var p = segment(s, i);
-        d += " C" + X(p[1].x) + " " + Y(p[1].y) + " " + X(p[2].x) + " " + Y(p[2].y) + " " + X(p[3].x) + " " + Y(p[3].y);
-      }
-      return d;
-    }
-
-    function draw(now, scale) {
-      var s = cur;
-      if (!els || els.n !== s.L.n) build(s.L.n);
-      var X = ctx.px, Y = ctx.py;
-      var attrs = function (e, o) { for (var k in o) e.setAttribute(k, o[k]); };
-      els.guides.forEach(function (g, i) {
-        attrs(g, { x1: X(s.L.x[i + 1]), x2: X(s.L.x[i + 1]), y1: Y(1), y2: Y(0) });
-      });
-      els.ghost.setAttribute("d", ghost ? pathOf(ghost) : "");
-      els.curve.setAttribute("d", pathOf(s));
-      var j = 0;
-      for (var k = 0; k < s.L.n; k++) {
-        attrs(els.points[k], { cx: X(s.L.x[k]), cy: Y(s.L.y[k]), r: (k > 0 && k < s.L.n - 1 ? 3.6 : 3) * scale });
-        if (k > 0) {
-          var hi = handleIn(s, k);
-          attrs(els.sticks[j++], { x1: X(s.L.x[k]), y1: Y(s.L.y[k]), x2: X(hi.x), y2: Y(hi.y) });
-        }
-        if (k < s.L.n - 1) {
-          var ho = handleOut(s, k);
-          attrs(els.sticks[j++], { x1: X(s.L.x[k]), y1: Y(s.L.y[k]), x2: X(ho.x), y2: Y(ho.y) });
-        }
-      }
-      els.handles.forEach(function (h) {
-        var k = Number(h.dataset.k);
-        var p = h.dataset.side === "in" ? handleIn(s, k) : handleOut(s, k);
-        attrs(h, { cx: X(p.x), cy: Y(p.y), r: 5.5 * scale });
-        if (drag && drag.el === h) attrs(els.halo, { cx: X(p.x), cy: Y(p.y), r: 10.5 * scale });
-      });
-      if (!drag && els.hover) {
-        attrs(els.halo, { cx: els.hover.getAttribute("cx"), cy: els.hover.getAttribute("cy"), r: 10.5 * scale });
-      }
-      els.halo.classList.toggle("on", !!(drag || els.hover));
-      /* Preview dot at the curve's pace, then a short rest */
-      var p = pointAt(s, Math.min((now % 2400) / 1900, 1));
-      attrs(els.dot, { cx: X(p.x), cy: Y(p.y), r: 3.5 * scale });
-    }
-
-    /* ---------- State changes ---------- */
-    function snapshot() { return copy(goal || cur); }
-
-    function record(before) {
-      hist.push(before);
-      if (hist.length > 50) hist.shift();
-      fut = [];
-    }
-
-    function morph(to) {
-      var from = copy(cur);
-      var id = ++morphId;
-      if (ctx.settings.reduce || from.L.n !== to.L.n) {
-        goal = null;
-        cur = copy(to);
-        ctx.changed();
-        return;
-      }
-      goal = copy(to);
-      var start = performance.now();
-      var mix = function (a, b, e) { return a.map(function (v, i) { return v + (b[i] - v) * e; }); };
-      (function step(now) {
-        if (id !== morphId) return;
-        var t = Math.min((now - start) / 420, 1);
-        var e = 1 - Math.pow(1 - t, 4);
-        cur = { L: { n: to.L.n, x: mix(from.L.x, to.L.x, e), y: mix(from.L.y, to.L.y, e), src: to.L.src }, H: mix(from.H, to.H, e), links: to.links.slice() };
-        ctx.changed();
-        if (t < 1) requestAnimationFrame(step);
-        else { cur = copy(to); goal = null; ctx.changed(); }
-      })(start);
-    }
-
-    function set(to, opts) {
-      opts = opts || {};
-      if (keyOf(to) === keyOf(snapshot()) && sameLayout(to.L, snapshot().L) && to.L.src === snapshot().L.src) return;
-      if (opts.record !== false) record(snapshot());
-      ghost = snapshot();
-      morph(to);
-      if (opts.auto !== false) ctx.auto();
-    }
-
-    function setPreset(id) { set(make(id, snapshot().L)); }
-
-    function step(dir) {
-      var p = presetOf(snapshot());
-      var i = p ? PRESETS.indexOf(p) : (dir > 0 ? -1 : 0);
-      setPreset(PRESETS[(i + dir + PRESETS.length) % PRESETS.length].id);
-    }
-
-    function undo() {
-      if (!hist.length) return;
-      fut.push(snapshot());
-      ghost = snapshot();
-      morph(hist.pop());
-      ctx.auto();
-    }
-
-    function redo() {
-      if (!fut.length) return;
-      hist.push(snapshot());
-      ghost = snapshot();
-      morph(fut.pop());
-      ctx.auto();
-    }
-
-    /* Take over the real layout of the keys in AE. Returns true if the graph changed. */
-    function adopt(r, opts) {
-      var L = { n: r.n, x: r.x.slice(), y: r.y.slice(), src: r.prop || "" };
-      var s = snapshot();
-      if (sameLayout(L, s.L) && L.src === s.L.src) return false;
-      set(adapt(s, L), { auto: false, record: opts && opts.record });
-      ctx.layoutChanged();
-      return true;
-    }
-
-    /* ---------- Dragging handles ---------- */
-    group.addEventListener("pointerover", function (e) {
-      if (e.target.classList.contains("handle")) els.hover = e.target;
-    });
-    group.addEventListener("pointerout", function (e) {
-      if (e.target === els.hover) els.hover = null;
-    });
-
-    group.addEventListener("pointerdown", function (e) {
-      var h = e.target;
-      if (e.button !== 0 || !h.classList.contains("handle")) return;
-      e.preventDefault();
-      e.stopPropagation();
-      var before = snapshot();
-      morphId++;
-      if (goal) { cur = goal; goal = null; }
-      ghost = copy(cur);
-      drag = { el: h, k: Number(h.dataset.k), side: h.dataset.side, before: before };
-      svg.setPointerCapture(e.pointerId);
-    });
-
-    svg.addEventListener("pointermove", function (e) {
-      if (!drag) return;
-      var p = ctx.toGraph(e);
-      var s = cur;
-      var k = drag.k;
-      var out = drag.side === "out";
-      var w = width(s.L, out ? k : k - 1);
-      var dx = out ? p.x - s.L.x[k] : s.L.x[k] - p.x;
-      dx = Math.max(0.001 * w, Math.min(w, dx));
-      var dy = out ? p.y - s.L.y[k] : s.L.y[k] - p.y;
-      /* Edge snap: a handle level with its key locks flat (speed 0); Alt = free */
-      var free = e.altKey || !ctx.settings.snap;
-      var slope = !free && Math.abs(dy) < 0.03 ? 0 : dy / dx;
-      ctx.flash(!free && slope === 0 ? s.L.y[k] : null);
-      s.H[4 * k + (out ? 2 : 0)] = dx / w;
-      s.H[4 * k + (out ? 3 : 1)] = slope;
-      if (s.links[k]) {
-        if (e.altKey) s.links[k] = false;
-        else s.H[4 * k + (out ? 1 : 3)] = slope;
-      }
-      ctx.changed();
-    });
-
-    function endDrag() {
-      if (!drag) return;
-      ctx.flash(null);
-      var before = drag.before;
-      drag = null;
-      if (keyOf(cur) !== keyOf(before)) {
-        record(before);
-        ctx.auto();
-      }
-      ctx.changed();
-    }
-    svg.addEventListener("pointerup", endDrag);
-    svg.addEventListener("pointercancel", endDrag);
-
-    /* Double-click a middle key: make it smooth again. Elsewhere: back to Smooth. */
-    function dblclick(e) {
-      var t = e.target;
-      if (t.classList.contains("handle")) return;
-      if (t.classList.contains("mid")) {
-        var s = snapshot();
-        var k = Number(t.dataset.k);
-        var avg = (s.H[4 * k + 1] + s.H[4 * k + 3]) / 2;
-        s.H[4 * k + 1] = s.H[4 * k + 3] = avg;
-        s.links[k] = true;
-        set(s);
-        return;
-      }
-      setPreset("smooth");
-    }
-
-    /* ---------- Talking to AE ---------- */
-    function handles() {
-      return snapshot().H.map(function (v) { return (+v).toFixed(5); }).join(",");
-    }
-
-    function parse(raw) {
-      try { return JSON.parse(raw); } catch (e) { return { ok: false, error: "noAnswer" }; }
-    }
-
-    /* Match the graph to the selected keys first, then apply. Resolves with the host's answer. */
-    function apply(policy) {
-      return ctx.bridge.evalScript("antik.layout4()").then(function (raw) {
-        var r = parse(raw);
-        if (r.ok && validLayout(r)) adopt(r, { record: false });
-        else if (!r.ok && r.error !== "demo") return r;
-        return ctx.bridge.evalScript("antik.apply4([" + handles() + '],"' + (policy || "ask") + '")').then(parse);
-      });
-    }
-
-    /* Layout and easing of the selected keys. Resolves with the host's answer. */
-    function read() {
-      return ctx.bridge.evalScript("antik.read4()").then(function (raw) {
-        var r = parse(raw);
-        if (!r.ok) return r;
-        if (!validLayout(r) || !(r.h instanceof Array) || r.h.length !== 4 * r.n || !r.h.every(isFinite)) {
-          return { ok: false, error: "badRead" };
-        }
-        var s = { L: { n: r.n, x: r.x, y: r.y, src: r.prop || "" }, H: r.h.slice(), links: [] };
-        for (var k = 0; k < r.n; k++) {
-          s.links.push(k > 0 && k < r.n - 1 && Math.abs(s.H[4 * k + 1] - s.H[4 * k + 3]) < 1e-3 * Math.max(1, Math.abs(s.H[4 * k + 3])));
-        }
-        set(s, { auto: false });
-        ctx.layoutChanged();
-        return r;
-      });
-    }
-
-    /* Quietly show the selected keys' layout (when switching to 4-key mode). */
-    function sync() {
-      return ctx.bridge.evalScript("antik.layout4()").then(function (raw) {
-        var r = parse(raw);
-        if (r.ok && validLayout(r)) adopt(r, { record: true });
-      });
-    }
-
-    /* Small preview path of a preset on the current layout, for the library tiles (60 x 44 box). */
-    function miniPath(id) {
-      var s = make(id, snapshot().L);
-      var e = extent(s);
-      var X = function (x) { return 6 + x * 48; };
-      var Y = function (y) { return 38 - (y - e.lo) / (e.hi - e.lo) * 32; };
-      var d = "M" + X(s.L.x[0]) + " " + Y(s.L.y[0]);
-      for (var i = 0; i < s.L.n - 1; i++) {
-        var p = segment(s, i);
-        d += " C" + X(p[1].x) + " " + Y(p[1].y) + " " + X(p[2].x) + " " + Y(p[2].y) + " " + X(p[3].x) + " " + Y(p[3].y);
-      }
-      return d;
-    }
-
-    return {
-      PRESETS: PRESETS,
-      draw: draw,
-      range: function () {
-        var e = extent(cur);
-        if (ghost) { var g = extent(ghost); e.lo = Math.min(e.lo, g.lo); e.hi = Math.max(e.hi, g.hi); }
-        return e;
-      },
-      name: function () { var p = presetOf(snapshot()); return p ? p.name : "Custom curve"; },
-      presetId: function () { var p = presetOf(snapshot()); return p ? p.id : ""; },
-      n: function () { return snapshot().L.n; },
-      source: function () { return snapshot().L.src; },
-      setPreset: setPreset,
-      step: step,
-      undo: undo,
-      redo: redo,
-      canUndo: function () { return hist.length > 0; },
-      canRedo: function () { return fut.length > 0; },
-      dblclick: dblclick,
-      apply: apply,
-      read: read,
-      sync: sync,
-      miniPath: miniPath,
-      dragging: function () { return !!drag; }
-    };
-  }
-
-  var api = { create: create, generate: generate, adapt: adapt, presetOf: presetOf, pointAt: pointAt, extent: extent, make: make, EXAMPLE: EXAMPLE, PRESETS: PRESETS };
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
-  else root.AntikFour = api;
-})(this);
-</script>
-  <script>
-/*
  * Antik panel UI: graph, library, settings, menus.
  * Specs live in the vault notes "Graph Editor", "Curve Library" and "Design System".
  */
@@ -1479,11 +924,9 @@ button { font: inherit; color: inherit; }
   var goal = null;                               /* curve a running morph is heading to */
   var autoPolicy = null;                         /* clamp/skip answer reused by Auto-apply this session */
   var gridKey = "";                              /* last drawn y range of the grid */
-  var keys4 = false;                             /* 4-key mode: one curve across several keyframes (four.js) */
-  var F = null;                                  /* the 4-key mode part, created at start */
 
   var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var settings = { snap: true, auto: false, reduce: prefersReduced, bg: false, op: 60, bl: 12, keys4: false };
+  var settings = { snap: true, auto: false, reduce: prefersReduced, bg: false, op: 60, bl: 12 };
   var collection = [];
 
   /* ---------- Storage ---------- */
@@ -1572,12 +1015,6 @@ button { font: inherit; color: inherit; }
   var yv = function (Y) { return V.lo + (200 - Y) / 160 * (V.hi - V.lo); };
 
   function fit() {
-    if (keys4) {
-      var e = F.range();
-      T.lo = Math.min(-0.1, e.lo - 0.12);
-      T.hi = Math.max(1.1, e.hi + 0.12);
-      return;
-    }
     var r = C.range(c);
     var lo = Math.min(-0.1, r.lo - 0.12, c[1] - 0.12, c[3] - 0.12);
     var hi = Math.max(1.1, r.hi + 0.12, c[1] + 0.12, c[3] + 0.12);
@@ -1617,12 +1054,6 @@ button { font: inherit; color: inherit; }
       attrs($("e0"), { y1: py(0), y2: py(0) });
       attrs($("p0"), { cx: px(0), cy: py(0), r: 3 * k });
       attrs($("p1"), { cx: px(1), cy: py(1), r: 3 * k });
-    }
-
-    if (keys4) {
-      F.draw(now, k);
-      requestAnimationFrame(frame);
-      return;
     }
 
     var cv = $("cv");
@@ -1741,17 +1172,6 @@ button { font: inherit; color: inherit; }
 
   /* ---------- UI refresh ---------- */
   function ui() {
-    if (keys4) {
-      var src = F.source();
-      $("nums").innerHTML = '<span class="src">' + (src ? esc(src) + " &middot; " + F.n() + " keys" : "Example keys") + "</span>";
-      $("nums").title = src ? "The graph shows your keyframes. Select others and press Read or Apply." : "Select 4 keyframes in a row in AE, then press Read.";
-      $("nm").textContent = setOpen ? "Settings" : F.name();
-      var id = "4:" + F.presetId();
-      var ts = document.querySelectorAll(".tile");
-      for (var j = 0; j < ts.length; j++) ts[j].classList.toggle("on", ts[j].dataset.k === id);
-      return;
-    }
-    $("nums").title = "Click to type values";
     $("nums").innerHTML = c.map(function (v, i) {
       var over = i % 2 === 1 && (v > 1.001 || v < -0.001);
       return '<span class="' + (over ? "over" : "") + '">' + v.toFixed(2) + "</span>";
@@ -1780,10 +1200,9 @@ button { font: inherit; color: inherit; }
   function tile(item, own, isNew) {
     var d = document.createElement("div");
     d.className = "tile" + (isNew ? " new" : "");
-    d.dataset.k = item.four ? "4:" + item.id : C.key(item.bezier);
-    d.title = item.four ? item.name : item.name + "  " + C.toBezierText(item.bezier);
-    d.innerHTML = '<svg viewBox="0 0 60 44"><path pathLength="1" d="' + (item.four ? F.miniPath(item.id) : miniPath(item.bezier)) +
-      '"/></svg><div class="nm">' + esc(item.name) + "</div>";
+    d.dataset.k = C.key(item.bezier);
+    d.title = item.name + "  " + C.toBezierText(item.bezier);
+    d.innerHTML = '<svg viewBox="0 0 60 44"><path pathLength="1" d="' + miniPath(item.bezier) + '"/></svg><div class="nm">' + esc(item.name) + "</div>";
     var p = d.querySelector("path");
     d.addEventListener("mouseenter", function () {
       /* Compact tiles have no label: show the name in the header while hovering */
@@ -1802,10 +1221,7 @@ button { font: inherit; color: inherit; }
       $("nm").classList.remove("peek");
       ui();
     });
-    d.addEventListener("click", function () {
-      if (item.four) F.setPreset(item.id);
-      else setCurve(item.bezier);
-    });
+    d.addEventListener("click", function () { setCurve(item.bezier); });
     if (own) {
       d.addEventListener("contextmenu", function (e) {
         e.preventDefault();
@@ -1826,12 +1242,6 @@ button { font: inherit; color: inherit; }
     var col = $("col");
     ess.innerHTML = "";
     col.innerHTML = "";
-    $("esslbl").textContent = keys4 ? "4-key shapes" : "Essentials";
-    if (keys4) {
-      F.PRESETS.forEach(function (x) { ess.appendChild(tile({ four: true, id: x.id, name: x.name }, false)); });
-      ui();
-      return;
-    }
     C.ESSENTIALS.forEach(function (x) { ess.appendChild(tile(x, false)); });
     collection.forEach(function (x) { col.appendChild(tile(x, true, x.id === newId)); });
     $("empty").style.display = collection.length ? "none" : "block";
@@ -1909,14 +1319,12 @@ button { font: inherit; color: inherit; }
   svg.addEventListener("pointercancel", endDrag);
 
   svg.addEventListener("dblclick", function (e) {
-    if (keys4) { F.dblclick(e); return; }
     if (e.target.classList.contains("handle")) return;
     setCurve(C.ESSENTIALS[1].bezier);
   });
 
   /* ---------- Number row: click to type ---------- */
   $("nums").addEventListener("click", function () {
-    if (keys4) return;
     var row = $("nums").parentNode;
     row.classList.add("typing");
     var input = $("numin");
@@ -1955,9 +1363,6 @@ button { font: inherit; color: inherit; }
     hold: "Hold keyframes have no curve to read.",
     flat: "Both keyframes have the same value, so there's no curve to read.",
     noAnswer: "After Effects didn't answer. Close and reopen the panel.",
-    need4: "Select 4 keyframes in a row on one property (3 to 8 work).",
-    flat4: "These keyframes all have the same value, so there's no curve.",
-    badRead: "These keyframes can't be shown in Antik.",
     demo: "This is the demo. In After Effects this reads the curve of your selected keyframes."
   };
 
@@ -1990,44 +1395,32 @@ button { font: inherit; color: inherit; }
   }
 
   function apply(direction, policy, quiet) {
-    if (keys4) {
-      return F.apply(policy || "ask").then(function (r) { answer(r, direction, quiet); });
-    }
     var k = snapshot();
     var over = C.overshoots(k);
     var nums = k.map(function (v) { return (+v).toFixed(4); }).join(",");
     var script = "antik.apply(" + nums + ',"' + direction + '",' + over + ',"' + (policy || "ask") + '")';
-    return B.evalScript(script).then(function (raw) { answer(parseResult(raw), direction, quiet); });
-  }
-
-  /* What AE answered to Apply (both modes) */
-  function answer(r, direction, quiet) {
-    if (r.ok) {
-      applied();
-      if (r.demo && !quiet) toast("This is the demo. In After Effects the curve is now on your keyframes.");
-      else if (r.spatialOvershoot) toast("Position can't overshoot along a path. Separate dimensions for an exact overshoot.");
-      else if (r.skipped) toast(r.skipped === 1 ? "1 property was skipped." : r.skipped + " properties were skipped.");
-      return;
-    }
-    if (r.error === "bounded") {
-      showPrompt(r.props || [], direction);
-      return;
-    }
-    if (r.error === "noAnswer") {
-      toast("After Effects didn't answer. Close and reopen the panel.", { warn: true });
-      return;
-    }
-    if (!(quiet && (r.error === "noKeys" || r.error === "need4"))) toast(message(r.error), { warn: true });
+    return B.evalScript(script).then(function (raw) {
+      var r = parseResult(raw);
+      if (r.ok) {
+        applied();
+        if (r.demo && !quiet) toast("This is the demo. In After Effects the curve is now on your keyframes.");
+        else if (r.spatialOvershoot) toast("Position can't overshoot along a path. Separate dimensions for an exact overshoot.");
+        else if (r.skipped) toast(r.skipped === 1 ? "1 property was skipped." : r.skipped + " properties were skipped.");
+        return;
+      }
+      if (r.error === "bounded") {
+        showPrompt(r.props || [], direction);
+        return;
+      }
+      if (r.error === "noAnswer") {
+        toast("After Effects didn't answer. Close and reopen the panel.", { warn: true });
+        return;
+      }
+      if (!(quiet && r.error === "noKeys")) toast(message(r.error), { warn: true });
+    });
   }
 
   function read() {
-    if (keys4) {
-      F.read().then(function (r) {
-        if (r.ok) toast("Read " + r.n + " keyframes from " + (r.prop || "After Effects") + ".");
-        else toast(message(r.error || "noAnswer"), { warn: r.error !== "demo" });
-      });
-      return;
-    }
     B.evalScript("antik.read()").then(function (raw) {
       var r = parseResult(raw);
       if (r.ok && validCurve(r.bezier)) {
@@ -2320,16 +1713,6 @@ button { font: inherit; color: inherit; }
   $("left").addEventListener("contextmenu", function (e) {
     e.preventDefault();
     e.stopPropagation();
-    if (keys4) {
-      openMenu(e, [
-        { label: "Undo", kbd: mod + "+Z", disabled: !F.canUndo(), run: F.undo },
-        { label: "Redo", kbd: mod + "+Shift+Z", disabled: !F.canRedo(), run: F.redo },
-        "-",
-        { label: "Read keyframes", run: read },
-        { label: "Back to Smooth", kbd: "Double-click", run: function () { F.setPreset("smooth"); } }
-      ]);
-      return;
-    }
     openMenu(e, [
       { label: "Undo", kbd: mod + "+Z", disabled: !hist.length, run: undo },
       { label: "Redo", kbd: mod + "+Shift+Z", disabled: !fut.length, run: redo },
@@ -2547,7 +1930,6 @@ button { font: inherit; color: inherit; }
 
   /* ---------- Mini mode arrows ---------- */
   function step(dir) {
-    if (keys4) { F.step(dir); return; }
     var list = all();
     var k = C.key(snapshot());
     var i = -1;
@@ -2570,16 +1952,10 @@ button { font: inherit; color: inherit; }
     if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
     if (!isMod(e)) return;
     var key = e.key.toLowerCase();
-    var un = keys4 ? F.undo : undo;
-    var re = keys4 ? F.redo : redo;
-    if (key === "s") {
-      e.preventDefault();
-      if (keys4) toast("4-key curves can't be saved yet.");
-      else openSave({ kind: "save" });
-    }
-    else if (key === "z" && e.shiftKey) { e.preventDefault(); re(); }
-    else if (key === "z") { e.preventDefault(); un(); }
-    else if (key === "y" && !B.isMac) { e.preventDefault(); re(); }
+    if (key === "s") { e.preventDefault(); openSave({ kind: "save" }); }
+    else if (key === "z" && e.shiftKey) { e.preventDefault(); redo(); }
+    else if (key === "z") { e.preventDefault(); undo(); }
+    else if (key === "y" && !B.isMac) { e.preventDefault(); redo(); }
   });
 
   /* ---------- Resizing: a response to the panel size in AE, no UI ---------- */
@@ -2604,54 +1980,6 @@ button { font: inherit; color: inherit; }
     $("left").style.width = m === "wide" ? (G + 2) + "px" : "100%";
   }
 
-  /* ---------- 4-key mode switch ---------- */
-  F = window.AntikFour.create({
-    svg: svg,
-    bridge: B,
-    settings: settings,
-    px: function (x) { return px(x); },
-    py: function (y) { return py(y); },
-    toGraph: function (e) { var p = graphPoint(e); return { x: (p.X - 40) / 160, y: yv(p.Y) }; },
-    flash: function (y) { flash(y === 0 ? 0 : y === 1 ? 1 : null); },
-    changed: function () { fit(); ui(); },
-    layoutChanged: function () { lib(); },
-    auto: function () { autoApply(); }
-  });
-
-  function setKeys4(on, start) {
-    keys4 = on;
-    if (!start) {
-      settings.keys4 = on;
-      saveSettings();
-      closeNumbers(false);
-    }
-    ak.classList.toggle("k4", on);
-    $("k2").classList.toggle("on", !on);
-    $("k4").classList.toggle("on", on);
-    $("k2").setAttribute("aria-pressed", String(!on));
-    $("k4").setAttribute("aria-pressed", String(on));
-    gridKey = "";
-    fit();
-    lib();
-    /* Show the selected keyframes right away (quietly: no keys selected is fine).
-       At start the host script may still be loading, so try once more a moment later. */
-    if (on) {
-      F.sync();
-      if (start) setTimeout(F.sync, 900);
-    }
-  }
-  $("k2").addEventListener("click", function () { if (keys4) setKeys4(false); });
-  $("k4").addEventListener("click", function () { if (!keys4) setKeys4(true); });
-
-  /* The user picks keys in AE's timeline, then comes back to the panel:
-     follow that selection (a new layout only; the same keys change nothing). */
-  var syncing = false;
-  document.documentElement.addEventListener("mouseenter", function () {
-    if (!keys4 || syncing || F.dragging()) return;
-    syncing = true;
-    F.sync().then(function () { syncing = false; }, function () { syncing = false; });
-  });
-
   /* ---------- Start ---------- */
   loadSettings();
   loadCollection();
@@ -2667,9 +1995,10 @@ button { font: inherit; color: inherit; }
     else { settings.bg = false; saveSettings(); }
   }
   bgApply();
-  setKeys4(settings.keys4, true);
+  fit();
   V.lo = T.lo;
   V.hi = T.hi;
+  lib();
   if (window.ResizeObserver) new ResizeObserver(layout).observe(ak);
   else window.addEventListener("resize", layout);
   layout();

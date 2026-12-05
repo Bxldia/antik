@@ -128,33 +128,6 @@ button { font: inherit; color: inherit; }
   transition: color 0.2s, border-color 0.2s;
 }
 .gear:hover, .gear.on { color: var(--lav); border-color: rgba(182, 166, 240, 0.35); }
-
-/* 2 / 4 keyframes switch */
-.kmode {
-  flex: none;
-  display: flex;
-  padding: 2px;
-  gap: 2px;
-  border: 1px solid var(--hair);
-  border-radius: 8px;
-  background: rgba(32, 32, 36, 0.6);
-}
-.kmode button {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 5px;
-  border: none;
-  border-radius: 6px;
-  background: none;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s var(--ease), color 0.2s;
-}
-.kmode button:hover { color: var(--text); }
-.kmode button.on { background: var(--lav); color: var(--on-lav); }
-.ak.setopen .kmode { display: none; }
 .gear svg { transition: transform 0.4s var(--ease); }
 .gear.on svg { transform: rotate(90deg); }
 
@@ -207,19 +180,6 @@ button { font: inherit; color: inherit; }
 .halo.on { opacity: 1; }
 .handle { fill: var(--lav); stroke: var(--bg); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab; }
 .handle:active { cursor: grabbing; }
-
-/* 4-key mode: the 2-key graph parts hide, the four.js group shows */
-.four { display: none; }
-.ak.k4 .four { display: inline; }
-.ak.k4 #cv, .ak.k4 #ghost, .ak.k4 #dot, .ak.k4 #p0, .ak.k4 #p1,
-.ak.k4 #l1, .ak.k4 #l2, .ak.k4 #r1, .ak.k4 #r2, .ak.k4 #h1, .ak.k4 #h2 { display: none; }
-.four .ghost-curve { opacity: 1; }
-.four .guide { stroke: rgba(255, 255, 255, 0.1); stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
-.four .end.mid { fill: var(--bg); stroke: var(--text); stroke-width: 1.6; vector-effect: non-scaling-stroke; cursor: pointer; }
-.ak.k4 .star, .ak.k4 .lbl-gap, .ak.k4 #col, .ak.k4 #empty { display: none !important; }
-.ak.k4 .nums { cursor: default; justify-content: flex-start; color: var(--soft); }
-.ak.k4 .nums:hover { border-color: transparent; }
-.nums .src { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
 
 /* Number row, read and save */
 .row { display: flex; align-items: center; gap: 6px; height: 28px; }

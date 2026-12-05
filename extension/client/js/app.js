@@ -30,11 +30,9 @@
   var goal = null;                               /* curve a running morph is heading to */
   var autoPolicy = null;                         /* clamp/skip answer reused by Auto-apply this session */
   var gridKey = "";                              /* last drawn y range of the grid */
-  var keys4 = false;                             /* 4-key mode: one curve across several keyframes (four.js) */
-  var F = null;                                  /* the 4-key mode part, created at start */
 
   var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var settings = { snap: true, auto: false, reduce: prefersReduced, bg: false, op: 60, bl: 12, keys4: false };
+  var settings = { snap: true, auto: false, reduce: prefersReduced, bg: false, op: 60, bl: 12 };
   var collection = [];
 
   /* ---------- Storage ---------- */
@@ -123,12 +121,6 @@
   var yv = function (Y) { return V.lo + (200 - Y) / 160 * (V.hi - V.lo); };
 
   function fit() {
-    if (keys4) {
-      var e = F.range();
-      T.lo = Math.min(-0.1, e.lo - 0.12);
-      T.hi = Math.max(1.1, e.hi + 0.12);
-      return;
-    }
     var r = C.range(c);
     var lo = Math.min(-0.1, r.lo - 0.12, c[1] - 0.12, c[3] - 0.12);
     var hi = Math.max(1.1, r.hi + 0.12, c[1] + 0.12, c[3] + 0.12);
@@ -168,12 +160,6 @@
       attrs($("e0"), { y1: py(0), y2: py(0) });
       attrs($("p0"), { cx: px(0), cy: py(0), r: 3 * k });
       attrs($("p1"), { cx: px(1), cy: py(1), r: 3 * k });
-    }
-
-    if (keys4) {
-      F.draw(now, k);
-      requestAnimationFrame(frame);
-      return;
     }
 
     var cv = $("cv");
@@ -292,17 +278,6 @@
 
   /* ---------- UI refresh ---------- */
   function ui() {
-    if (keys4) {
-      var src = F.source();
-      $("nums").innerHTML = '<span class="src">' + (src ? esc(src) + " &middot; " + F.n() + " keys" : "Example keys") + "</span>";
-      $("nums").title = src ? "The graph shows your keyframes. Select others and press Read or Apply." : "Select 4 keyframes in a row in AE, then press Read.";
-      $("nm").textContent = setOpen ? "Settings" : F.name();
-      var id = "4:" + F.presetId();
-      var ts = document.querySelectorAll(".tile");
-      for (var j = 0; j < ts.length; j++) ts[j].classList.toggle("on", ts[j].dataset.k === id);
-      return;
-    }
-    $("nums").title = "Click to type values";
     $("nums").innerHTML = c.map(function (v, i) {
       var over = i % 2 === 1 && (v > 1.001 || v < -0.001);
       return '<span class="' + (over ? "over" : "") + '">' + v.toFixed(2) + "</span>";
@@ -331,10 +306,9 @@
   function tile(item, own, isNew) {
     var d = document.createElement("div");
     d.className = "tile" + (isNew ? " new" : "");
-    d.dataset.k = item.four ? "4:" + item.id : C.key(item.bezier);
-    d.title = item.four ? item.name : item.name + "  " + C.toBezierText(item.bezier);
-    d.innerHTML = '<svg viewBox="0 0 60 44"><path pathLength="1" d="' + (item.four ? F.miniPath(item.id) : miniPath(item.bezier)) +
-      '"/></svg><div class="nm">' + esc(item.name) + "</div>";
+    d.dataset.k = C.key(item.bezier);
+    d.title = item.name + "  " + C.toBezierText(item.bezier);
+    d.innerHTML = '<svg viewBox="0 0 60 44"><path pathLength="1" d="' + miniPath(item.bezier) + '"/></svg><div class="nm">' + esc(item.name) + "</div>";
     var p = d.querySelector("path");
     d.addEventListener("mouseenter", function () {
       /* Compact tiles have no label: show the name in the header while hovering */
@@ -353,10 +327,7 @@
       $("nm").classList.remove("peek");
       ui();
     });
-    d.addEventListener("click", function () {
-      if (item.four) F.setPreset(item.id);
-      else setCurve(item.bezier);
-    });
+    d.addEventListener("click", function () { setCurve(item.bezier); });
     if (own) {
       d.addEventListener("contextmenu", function (e) {
         e.preventDefault();
@@ -377,12 +348,6 @@
     var col = $("col");
     ess.innerHTML = "";
     col.innerHTML = "";
-    $("esslbl").textContent = keys4 ? "4-key shapes" : "Essentials";
-    if (keys4) {
-      F.PRESETS.forEach(function (x) { ess.appendChild(tile({ four: true, id: x.id, name: x.name }, false)); });
-      ui();
-      return;
-    }
     C.ESSENTIALS.forEach(function (x) { ess.appendChild(tile(x, false)); });
     collection.forEach(function (x) { col.appendChild(tile(x, true, x.id === newId)); });
     $("empty").style.display = collection.length ? "none" : "block";
@@ -460,14 +425,12 @@
   svg.addEventListener("pointercancel", endDrag);
 
   svg.addEventListener("dblclick", function (e) {
-    if (keys4) { F.dblclick(e); return; }
     if (e.target.classList.contains("handle")) return;
     setCurve(C.ESSENTIALS[1].bezier);
   });
 
   /* ---------- Number row: click to type ---------- */
   $("nums").addEventListener("click", function () {
-    if (keys4) return;
     var row = $("nums").parentNode;
     row.classList.add("typing");
     var input = $("numin");
@@ -506,9 +469,6 @@
     hold: "Hold keyframes have no curve to read.",
     flat: "Both keyframes have the same value, so there's no curve to read.",
     noAnswer: "After Effects didn't answer. Close and reopen the panel.",
-    need4: "Select 4 keyframes in a row on one property (3 to 8 work).",
-    flat4: "These keyframes all have the same value, so there's no curve.",
-    badRead: "These keyframes can't be shown in Antik.",
     demo: "This is the demo. In After Effects this reads the curve of your selected keyframes."
   };
 
@@ -541,44 +501,32 @@
   }
 
   function apply(direction, policy, quiet) {
-    if (keys4) {
-      return F.apply(policy || "ask").then(function (r) { answer(r, direction, quiet); });
-    }
     var k = snapshot();
     var over = C.overshoots(k);
     var nums = k.map(function (v) { return (+v).toFixed(4); }).join(",");
     var script = "antik.apply(" + nums + ',"' + direction + '",' + over + ',"' + (policy || "ask") + '")';
-    return B.evalScript(script).then(function (raw) { answer(parseResult(raw), direction, quiet); });
-  }
-
-  /* What AE answered to Apply (both modes) */
-  function answer(r, direction, quiet) {
-    if (r.ok) {
-      applied();
-      if (r.demo && !quiet) toast("This is the demo. In After Effects the curve is now on your keyframes.");
-      else if (r.spatialOvershoot) toast("Position can't overshoot along a path. Separate dimensions for an exact overshoot.");
-      else if (r.skipped) toast(r.skipped === 1 ? "1 property was skipped." : r.skipped + " properties were skipped.");
-      return;
-    }
-    if (r.error === "bounded") {
-      showPrompt(r.props || [], direction);
-      return;
-    }
-    if (r.error === "noAnswer") {
-      toast("After Effects didn't answer. Close and reopen the panel.", { warn: true });
-      return;
-    }
-    if (!(quiet && (r.error === "noKeys" || r.error === "need4"))) toast(message(r.error), { warn: true });
+    return B.evalScript(script).then(function (raw) {
+      var r = parseResult(raw);
+      if (r.ok) {
+        applied();
+        if (r.demo && !quiet) toast("This is the demo. In After Effects the curve is now on your keyframes.");
+        else if (r.spatialOvershoot) toast("Position can't overshoot along a path. Separate dimensions for an exact overshoot.");
+        else if (r.skipped) toast(r.skipped === 1 ? "1 property was skipped." : r.skipped + " properties were skipped.");
+        return;
+      }
+      if (r.error === "bounded") {
+        showPrompt(r.props || [], direction);
+        return;
+      }
+      if (r.error === "noAnswer") {
+        toast("After Effects didn't answer. Close and reopen the panel.", { warn: true });
+        return;
+      }
+      if (!(quiet && r.error === "noKeys")) toast(message(r.error), { warn: true });
+    });
   }
 
   function read() {
-    if (keys4) {
-      F.read().then(function (r) {
-        if (r.ok) toast("Read " + r.n + " keyframes from " + (r.prop || "After Effects") + ".");
-        else toast(message(r.error || "noAnswer"), { warn: r.error !== "demo" });
-      });
-      return;
-    }
     B.evalScript("antik.read()").then(function (raw) {
       var r = parseResult(raw);
       if (r.ok && validCurve(r.bezier)) {
@@ -871,16 +819,6 @@
   $("left").addEventListener("contextmenu", function (e) {
     e.preventDefault();
     e.stopPropagation();
-    if (keys4) {
-      openMenu(e, [
-        { label: "Undo", kbd: mod + "+Z", disabled: !F.canUndo(), run: F.undo },
-        { label: "Redo", kbd: mod + "+Shift+Z", disabled: !F.canRedo(), run: F.redo },
-        "-",
-        { label: "Read keyframes", run: read },
-        { label: "Back to Smooth", kbd: "Double-click", run: function () { F.setPreset("smooth"); } }
-      ]);
-      return;
-    }
     openMenu(e, [
       { label: "Undo", kbd: mod + "+Z", disabled: !hist.length, run: undo },
       { label: "Redo", kbd: mod + "+Shift+Z", disabled: !fut.length, run: redo },
@@ -1098,7 +1036,6 @@
 
   /* ---------- Mini mode arrows ---------- */
   function step(dir) {
-    if (keys4) { F.step(dir); return; }
     var list = all();
     var k = C.key(snapshot());
     var i = -1;
@@ -1121,16 +1058,10 @@
     if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
     if (!isMod(e)) return;
     var key = e.key.toLowerCase();
-    var un = keys4 ? F.undo : undo;
-    var re = keys4 ? F.redo : redo;
-    if (key === "s") {
-      e.preventDefault();
-      if (keys4) toast("4-key curves can't be saved yet.");
-      else openSave({ kind: "save" });
-    }
-    else if (key === "z" && e.shiftKey) { e.preventDefault(); re(); }
-    else if (key === "z") { e.preventDefault(); un(); }
-    else if (key === "y" && !B.isMac) { e.preventDefault(); re(); }
+    if (key === "s") { e.preventDefault(); openSave({ kind: "save" }); }
+    else if (key === "z" && e.shiftKey) { e.preventDefault(); redo(); }
+    else if (key === "z") { e.preventDefault(); undo(); }
+    else if (key === "y" && !B.isMac) { e.preventDefault(); redo(); }
   });
 
   /* ---------- Resizing: a response to the panel size in AE, no UI ---------- */
@@ -1155,54 +1086,6 @@
     $("left").style.width = m === "wide" ? (G + 2) + "px" : "100%";
   }
 
-  /* ---------- 4-key mode switch ---------- */
-  F = window.AntikFour.create({
-    svg: svg,
-    bridge: B,
-    settings: settings,
-    px: function (x) { return px(x); },
-    py: function (y) { return py(y); },
-    toGraph: function (e) { var p = graphPoint(e); return { x: (p.X - 40) / 160, y: yv(p.Y) }; },
-    flash: function (y) { flash(y === 0 ? 0 : y === 1 ? 1 : null); },
-    changed: function () { fit(); ui(); },
-    layoutChanged: function () { lib(); },
-    auto: function () { autoApply(); }
-  });
-
-  function setKeys4(on, start) {
-    keys4 = on;
-    if (!start) {
-      settings.keys4 = on;
-      saveSettings();
-      closeNumbers(false);
-    }
-    ak.classList.toggle("k4", on);
-    $("k2").classList.toggle("on", !on);
-    $("k4").classList.toggle("on", on);
-    $("k2").setAttribute("aria-pressed", String(!on));
-    $("k4").setAttribute("aria-pressed", String(on));
-    gridKey = "";
-    fit();
-    lib();
-    /* Show the selected keyframes right away (quietly: no keys selected is fine).
-       At start the host script may still be loading, so try once more a moment later. */
-    if (on) {
-      F.sync();
-      if (start) setTimeout(F.sync, 900);
-    }
-  }
-  $("k2").addEventListener("click", function () { if (keys4) setKeys4(false); });
-  $("k4").addEventListener("click", function () { if (!keys4) setKeys4(true); });
-
-  /* The user picks keys in AE's timeline, then comes back to the panel:
-     follow that selection (a new layout only; the same keys change nothing). */
-  var syncing = false;
-  document.documentElement.addEventListener("mouseenter", function () {
-    if (!keys4 || syncing || F.dragging()) return;
-    syncing = true;
-    F.sync().then(function () { syncing = false; }, function () { syncing = false; });
-  });
-
   /* ---------- Start ---------- */
   loadSettings();
   loadCollection();
@@ -1218,9 +1101,10 @@
     else { settings.bg = false; saveSettings(); }
   }
   bgApply();
-  setKeys4(settings.keys4, true);
+  fit();
   V.lo = T.lo;
   V.hi = T.hi;
+  lib();
   if (window.ResizeObserver) new ResizeObserver(layout).observe(ak);
   else window.addEventListener("resize", layout);
   layout();

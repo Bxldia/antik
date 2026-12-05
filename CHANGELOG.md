@@ -2,6 +2,15 @@
 
 All notable changes to Antik. Newest first.
 
+## 0.4.0 (2026-12-05): 4-key mode removed
+
+**Removed**
+- The 4-key mode from 0.3.0 (the **2 | 4** switch, `client/js/four.js`, the host functions `layout4` / `apply4` / `read4` and `tools/ae-four-test.jsx`). Antik is back to one curve between two keyframes.
+
+**Kept from 0.3.0**
+- The background photo shows again after reopening the panel or restarting After Effects.
+- The settings slider knob stays inside its track at 100 %.
+
 ## 0.3.0 (2026-12-05): 4-key mode
 
 **Added**

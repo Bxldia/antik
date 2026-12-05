@@ -14,7 +14,7 @@ function Read-Utf8([string]$path) { [IO.File]::ReadAllText($path, $utf8) }
 $html = Read-Utf8 (Join-Path $client "index.html")
 $css = Read-Utf8 (Join-Path $client "css\antik.css")
 $html = $html.Replace('<link rel="stylesheet" href="css/antik.css">', "<style>`n$css</style>")
-foreach ($js in "curve", "bridge", "four", "app") {
+foreach ($js in "curve", "bridge", "app") {
   $code = Read-Utf8 (Join-Path $client "js\$js.js")
   $html = $html.Replace("<script src=""js/$js.js""></script>", "<script>`n$code</script>")
 }

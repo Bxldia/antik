@@ -46,9 +46,6 @@
 
   /* A tiny stand-in for After Effects, so the demo page can show what happens. */
   function demoHost(script) {
-    if (script.indexOf("antik.apply4") === 0) {
-      return JSON.stringify({ ok: true, demo: true, segments: 3 });
-    }
     if (script.indexOf("antik.apply") === 0) {
       return JSON.stringify({ ok: true, demo: true, segments: 1 });
     }
