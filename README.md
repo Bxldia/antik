@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.4.2-B6A6F0?style=flat-square&labelColor=18181B">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.5.0-B6A6F0?style=flat-square&labelColor=18181B">
   <img alt="After Effects" src="https://img.shields.io/badge/After%20Effects-2024%2B-B6A6F0?style=flat-square&labelColor=18181B">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-tested-B6A6F0?style=flat-square&labelColor=18181B">
   <img alt="macOS" src="https://img.shields.io/badge/macOS-untested-8E8A83?style=flat-square&labelColor=18181B">
@@ -45,6 +45,7 @@ After Effects' own graph editor is slow for fast work: speed and influence are h
 | **Previous curve** | The curve you had before stays as a faint dashed line: before and now at a glance. |
 | **Right-click menu** | Undo, redo, reverse, copy as Bezier or CSS, paste, apply ease in or out only. |
 | **Overshoot that behaves** | On properties with limits (opacity) Antik asks once: clamp or skip. |
+| **Make it yours** | 10 themes, your own accent, background, text and curve colours, any font (installed or from a file), text size and corner roundness. Share a look as one line of text. Everything stays inside the panel, whatever you pick. |
 | **Your background** | Pick a photo for the panel, set its visibility and blur. Still images only, calm by design. |
 | **Responds to its panel** | Wide, stacked, compact or mini: Antik follows the panel size you give it in After Effects. No buttons for that. |
 | **Feels premium** | Morphing curves, a preview dot that runs at the curve's pace, soft lavender glow. Or switch on *Reduce animations*. |
@@ -115,7 +116,7 @@ rm -rf ~/Library/Application\ Support/Adobe/CEP/extensions/antik
 | More (reverse, copy as CSS …) | right-click the graph | right-click / two-finger click |
 | Rename, overwrite, delete a saved curve | right-click it | right-click it |
 
-The **gear** opens the settings: edge snap, auto-apply (every change goes straight to AE), reduce animations, background photo, and export / import of your Collection.
+The **gear** opens the settings: edge snap, auto-apply (every change goes straight to AE), reduce animations, **Appearance** (themes, colours, font, text size, corners, grid, preview dot, wordmark, copy / paste a theme), background photo, and export / import of your Collection.
 
 Pasting understands `0.42, 0, 0.58, 1`, `[0.42, 0, 0.58, 1]` and `cubic-bezier(0.42, 0, 0.58, 1)`.
 
@@ -137,7 +138,7 @@ Works on: any numeric property (opacity, rotation, scale, position, 3D, separate
 ```
 extension/            the panel that gets installed
   CSXS/manifest.xml   CEP manifest (AE 2024+)
-  client/             panel UI: index.html, css/antik.css, js/curve.js (maths), js/bridge.js, js/app.js
+  client/             panel UI: index.html, css/antik.css, js/curve.js (maths), js/bridge.js, js/theme.js (appearance), js/app.js
   host/antik.jsx      ExtendScript: apply and read curves inside After Effects
   icons/              panel icons
 docs/                 website, live demo and the images of this README
@@ -158,6 +159,7 @@ Antik is small on purpose: new things must fit on screen without making it busie
 
 - [x] Graph editor, 8 essentials, Collection, edge snap, previous curve, right-click menu, settings, background photo
 - [x] Formula tested in After Effects 2026
+- [x] Make it yours: themes, colours, fonts, text size, corners (0.5.0)
 - [ ] Test on macOS (help wanted)
 - [ ] Signed ZXP package
 - [ ] Bundled Inter typeface

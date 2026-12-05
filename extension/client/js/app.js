@@ -7,6 +7,7 @@
 
   var C = window.AntikCurve;
   var B = window.AntikBridge;
+  var TH = window.AntikTheme;
   var $ = function (id) { return document.getElementById(id); };
   var attrs = function (el, o) { for (var k in o) el.setAttribute(k, o[k]); };
   var ak = $("ak");
@@ -33,6 +34,8 @@
 
   var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var settings = { snap: true, auto: false, reduce: prefersReduced, bg: false, op: 60, bl: 12 };
+  /* Appearance (theme.js): accent, bgc, txt, crv, font, fontName, size, round, grid, dot, wordmark */
+  for (var tk in TH.DEFAULTS) settings[tk] = TH.DEFAULTS[tk];
   var collection = [];
 
   /* ---------- Storage ---------- */
@@ -43,6 +46,18 @@
       var s = JSON.parse(t);
       for (var k in settings) if (typeof s[k] === typeof settings[k]) settings[k] = s[k];
     } catch (e) { /* keep defaults */ }
+    /* Values from an old or hand-edited file: keep them inside their ranges */
+    ["accent", "bgc"].forEach(function (k) { settings[k] = TH.valid(settings[k]) || TH.DEFAULTS[k]; });
+    ["txt", "crv"].forEach(function (k) { settings[k] = TH.valid(settings[k]) || ""; });
+    settings.size = Math.max(85, Math.min(130, Math.round(settings.size) || 100));
+    settings.round = Math.max(0, Math.min(200, Math.round(settings.round)));
+    if (!(settings.round >= 0)) settings.round = 100;
+    settings.op = Math.max(0, Math.min(100, settings.op));
+    settings.bl = Math.max(0, Math.min(40, settings.bl));
+  }
+
+  function applyTheme() {
+    TH.apply(settings, ak);
   }
 
   function saveSettings() {
@@ -293,6 +308,19 @@
     var k = C.key(snapshot());
     var tiles = document.querySelectorAll(".tile");
     for (var i = 0; i < tiles.length; i++) tiles[i].classList.toggle("on", tiles[i].dataset.k === k);
+    fitNums();
+  }
+
+  /* Wide fonts or a big text size: the four numbers shrink until they fit their row */
+  function fitNums() {
+    var el = $("nums");
+    el.style.fontSize = "";
+    if (!el.clientWidth || el.scrollWidth <= el.clientWidth + 1) return;
+    var size = parseFloat(window.getComputedStyle(el).fontSize) || 12;
+    while (el.scrollWidth > el.clientWidth + 1 && size > 7) {
+      size -= 0.5;
+      el.style.fontSize = size + "px";
+    }
   }
 
   function miniPath(k) {
@@ -734,7 +762,11 @@
   /* ---------- Copy / paste ---------- */
   function copyText(text) {
     clip = snapshot();
-    var done = function () { toast("Copied"); };
+    copyRaw(text, "Copied");
+  }
+
+  function copyRaw(text, msg) {
+    var done = function () { toast(msg); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text); done(); });
     } else {
@@ -773,6 +805,11 @@
   document.addEventListener("paste", function (e) {
     if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
     var t = e.clipboardData ? e.clipboardData.getData("text") : "";
+    if (TH.decode(t)) {
+      e.preventDefault();
+      look.pasted(t);
+      return;
+    }
     var parsed = C.parse(t);
     if (parsed) {
       e.preventDefault();
@@ -916,14 +953,21 @@
 
   $("gear").addEventListener("click", toggleSettings);
 
-  [["snap", "snap"], ["auto", "auto"], ["reduce", "reduce"]].forEach(function (pair) {
+  var SWITCHES = [["snap", "snap"], ["auto", "auto"], ["reduce", "reduce"], ["gridsw", "grid"], ["dotsw", "dot"], ["wordmark", "wordmark"]];
+  SWITCHES.forEach(function (pair) {
     $(pair[0]).addEventListener("click", function () {
       settings[pair[1]] = !settings[pair[1]];
       setSwitch(pair[0], settings[pair[1]]);
       if (pair[1] === "reduce") applyReduce();
+      if (pair[1] === "grid" || pair[1] === "dot" || pair[1] === "wordmark") { applyTheme(); layout(); }
       saveSettings();
     });
   });
+
+  function syncControls() {
+    SWITCHES.forEach(function (pair) { setSwitch(pair[0], settings[pair[1]]); });
+    Object.keys(SLIDERS).forEach(paintSlider);
+  }
 
   /* Background photo */
   var hasImg = false;
@@ -999,7 +1043,12 @@
   });
 
   /* Big sliders: drag, arrow keys (Shift = 10), double-click = default */
-  var SLIDERS = { op: { min: 0, max: 100, unit: " %", def: 60 }, bl: { min: 0, max: 40, unit: " px", def: 12 } };
+  var SLIDERS = {
+    op: { min: 0, max: 100, unit: " %", def: 60 },
+    bl: { min: 0, max: 40, unit: " px", def: 12 },
+    size: { min: 85, max: 130, unit: " %", def: 100, theme: true },
+    round: { min: 0, max: 200, unit: " %", def: 100, theme: true }
+  };
 
   function paintSlider(id) {
     var s = SLIDERS[id];
@@ -1010,7 +1059,12 @@
     el.querySelector(".th").style.left = "calc(" + p + "% - " + (p * 0.22) + "px)";
     el.setAttribute("aria-valuenow", settings[id]);
     $(id + "v").textContent = settings[id] + s.unit;
-    bgApply();
+    if (s.theme) {
+      applyTheme();
+      if (id === "size") layout();
+    } else {
+      bgApply();
+    }
   }
 
   Object.keys(SLIDERS).forEach(function (id) {
@@ -1057,6 +1111,7 @@
       closeMenu();
       closePrompt();
       closeSave();
+      look.close();
       return;
     }
     if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
@@ -1069,36 +1124,65 @@
   });
 
   /* ---------- Resizing: a response to the panel size in AE, no UI ---------- */
+  /*
+   * Sizes are measured, not assumed: with a custom font or a bigger text size the header,
+   * number row and Apply button can be taller, and the graph takes exactly what is left.
+   * The size thresholds grow with the text size (k), so big text switches to a smaller mode earlier.
+   */
   function layout() {
+    var k = settings.size / 100;
     var w = ak.clientWidth - 28;
     var h = ak.clientHeight - 28;
-    var head = 40;
-    var tiny = w < 190;
-    ak.classList.toggle("tiny", tiny);
-    var ctrl = 28 + 8 + 40 + 16 + ($("saverow").classList.contains("on") ? 40 : 0) + (tiny ? 30 : 0);
+    ak.classList.toggle("tiny", w / k < 190);
     /* Narrow but tall keeps the library (compact); mini is for panels that are short or extremely narrow */
-    var m = (w < 150 || h < 340) ? "mini" : w < 300 ? "compact" : (w >= 460 && w / h >= 1.1) ? "wide" : "stack";
+    var m = (w / k < 150 || h / k < 340) ? "mini" : w / k < 300 ? "compact" : (w / k >= 460 && w / h >= 1.1) ? "wide" : "stack";
     if (m !== mode) {
       mode = m;
       ["mini", "compact", "wide", "stack"].forEach(function (x) { ak.classList.toggle(x, x === m); });
     }
-    if (m === "wide") G = Math.min(h - head - ctrl, w * 0.5);
-    else if (m === "mini") G = Math.min(w, h - head - ctrl);
-    else G = Math.min(w, h - head - ctrl - 12 - (m === "compact" ? 70 : 110));
-    G = Math.max(90, Math.floor(G));
+
+    /* The wordmark steps aside when the header would be too crowded for the curve name */
+    var head = document.querySelector(".head");
+    ak.classList.remove("wmfit");
+    if (head.scrollWidth > head.clientWidth + 1 || $("nm").clientWidth < 48 * k) ak.classList.add("wmfit");
+    if (setOpen) return;
+
+    var headH = head.offsetHeight + 10;
+    var ctrl = 8;
+    var kids = $("left").children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].classList.contains("card") || !kids[i].offsetHeight) continue;
+      ctrl += kids[i].offsetHeight + 8;
+    }
+    if (m === "wide") G = Math.min(h - headH - ctrl, w * 0.5);
+    else if (m === "mini") G = Math.min(w, h - headH - ctrl);
+    else G = Math.min(w, h - headH - ctrl - 12 - (m === "compact" ? 70 : 110) * k);
+    G = Math.max(m === "mini" ? 70 : 90, Math.floor(G));
     attrs(svg, { width: G, height: G });
     $("left").style.width = m === "wide" ? (G + 2) + "px" : "100%";
+    fitNums();
   }
 
   /* ---------- Start ---------- */
   loadSettings();
   loadCollection();
   B.registerKeys();
-  setSwitch("snap", settings.snap);
-  setSwitch("auto", settings.auto);
-  setSwitch("reduce", settings.reduce);
+  applyTheme();
+  syncControls();
   applyReduce();
-  Object.keys(SLIDERS).forEach(paintSlider);
+  var look = TH.mount({
+    settings: settings,
+    ak: ak,
+    B: B,
+    save: saveSettings,
+    toast: toast,
+    copy: copyRaw,
+    layout: layout,
+    syncControls: syncControls
+  });
+  /* A font file loads asynchronously: lay out again once it is there */
+  TH.restoreFont(settings, B).then(function () { applyTheme(); layout(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   if (settings.bg) {
     var img = B.loadImage();
     if (img) setImage(img, false);

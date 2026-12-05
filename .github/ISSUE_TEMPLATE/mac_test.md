@@ -20,6 +20,8 @@ labels: mac
 - [ ] Edge snap: drag past 1, hold Option to drag freely
 - [ ] Settings: switch Reduce animations, choose a background photo, move both sliders
 - [ ] Resize the panel in AE: wide, narrow, small
+- [ ] Settings › Appearance: pick a theme, change the accent, pick a font from the list, load a font file (.otf/.ttf), set text size to 130 %; nothing runs past the panel edge; reopen the panel: the look is kept
+- [ ] Copy theme, then paste the line with Cmd+V: the look is applied
 
 **What didn't work**
 

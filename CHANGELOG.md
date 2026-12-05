@@ -2,6 +2,21 @@
 
 All notable changes to Antik. Newest first.
 
+## 0.5.0 (2026-12-05): Make it yours
+
+**Added**
+- **Appearance** in the settings: decide yourself how Antik looks.
+  - 10 themes in one click: Antik, Midnight, Mint, Rose, Amber, Ember, Mono, AE Blue, and the light themes Paper and Sky.
+  - Your own colours for the accent (buttons, handles, highlights), the background (when there is no photo), the text and the curve. Each has swatches, a colour field, a hue bar and a hex field; Antik warns when a colour is hard to see on your background.
+  - Any font: pick from the fonts installed on your computer (each shown in its own typeface), type the name of any installed font, or load a font file (.ttf, .otf, .woff).
+  - Text size (85 to 130 %) and corner roundness (square to very round).
+  - Switches for the grid, the preview dot and the "Antik" wordmark.
+  - Share a look: *Copy theme* gives you one line of text (`antik-theme:…`); paste it into any Antik. *Reset* goes back to the default look, with Undo.
+
+**Changed**
+- Every colour in the panel now comes from your theme; light backgrounds switch the whole panel to a light look automatically.
+- The layout measures itself: with a big or wide font, the graph gets exactly the space that is left, the numbers shrink to fit their row, long names are cut with "…", and the wordmark steps aside when the header gets crowded. Nothing goes past the edge of the panel, in any panel size.
+
 ## 0.4.2 (2026-12-05): Tidy up
 
 **Removed**
