@@ -2744,7 +2744,15 @@ button { font: inherit; color: inherit; }
     }
     if (m === "wide") G = Math.min(h - headH - ctrl, w * 0.5);
     else if (m === "mini") G = Math.min(w, h - headH - ctrl);
-    else G = Math.min(w, h - headH - ctrl - 12 - (m === "compact" ? 70 : 110) * k);
+    else {
+      /* Below the graph the library keeps room for its label plus about 1.7 rows of tiles,
+         so it is clear that it scrolls; never more than half of the space that is left */
+      var room = h - headH - ctrl - 12;
+      var lib = (m === "compact" ? 70 : 110) * k;
+      var tile = document.querySelector("#ess .tile"), lbl = document.querySelector("#right .lbl");
+      if (tile && lbl) lib = Math.max(lib, Math.min(lbl.offsetHeight + 8 + (tile.offsetHeight + 8) * 1.7 + 8, room * 0.5));
+      G = Math.min(w, room - lib);
+    }
     G = Math.max(m === "mini" ? 70 : 90, Math.floor(G));
     attrs(svg, { width: G, height: G });
     $("left").style.width = m === "wide" ? (G + 2) + "px" : "100%";

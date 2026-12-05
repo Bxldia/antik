@@ -2,6 +2,11 @@
 
 All notable changes to Antik. Newest first.
 
+## 0.5.1 (2026-12-05): More room for presets
+
+**Changed**
+- In the stacked layout the graph gives up a little space, so the presets below get room for their heading and about 1.7 rows of tiles (never more than half of the free space). The scroll area of the library is bigger too; very tall panels are unchanged.
+
 ## 0.5.0 (2026-12-05): Make it yours
 
 **Added**
