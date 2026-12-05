@@ -168,13 +168,27 @@ Antik is small on purpose: new things must fit on screen without making it busie
 
 **Hey, I'm Bel** (exyzua), an AMV editor. I've been editing for many years, and with every edit I try to get a little better. Along the way, different extensions have helped me simplify my workflow.
 
-I always wanted to build something of my own. With the help of AI (**Claude by Anthropic**), I made that possible, and Antik is the result: my own extension, free for everyone. The code, design and docs were written together with Claude, based on my ideas, references and decisions. Everything is open to read here.
+I always wanted to build something of my own. With the help of AI, I made that possible, and Antik is the result: my own extension, free for everyone. The idea, the references and every decision are mine; AI helped me turn them into code, design and docs. Everything is open to read here.
 
 <br clear="left">
 
-**Socials:** [YouTube](https://www.youtube.com/@exyzua) · [TikTok](https://www.tiktok.com/@exyzua) · [Instagram](https://www.instagram.com/exyzua/) · [Payhip](https://payhip.com/exyzua) · [Linktree](https://linktr.ee/exyzua) · Discord: `bxldia`
+### Find me
 
-**Gaming** (as **Beldia**): [guns.lol/beldia](https://guns.lol/beldia) · [X @Bxldia](https://x.com/Bxldia)
+<p>
+  <a href="https://www.youtube.com/@exyzua"><img alt="YouTube @exyzua" src="https://img.shields.io/badge/YouTube-@exyzua-FF0033?style=for-the-badge&logo=youtube&logoColor=white&labelColor=18181B"></a>
+  <a href="https://www.tiktok.com/@exyzua"><img alt="TikTok @exyzua" src="https://img.shields.io/badge/TikTok-@exyzua-FE2C55?style=for-the-badge&logo=tiktok&logoColor=white&labelColor=18181B"></a>
+  <a href="https://www.instagram.com/exyzua/"><img alt="Instagram @exyzua" src="https://img.shields.io/badge/Instagram-@exyzua-DD2A7B?style=for-the-badge&logo=instagram&logoColor=white&labelColor=18181B"></a>
+  <a href="https://payhip.com/exyzua"><img alt="Payhip exyzua" src="https://img.shields.io/badge/Payhip-exyzua-B6A6F0?style=for-the-badge&logo=shopify&logoColor=white&labelColor=18181B"></a>
+  <a href="https://linktr.ee/exyzua"><img alt="Linktree exyzua" src="https://img.shields.io/badge/Linktree-exyzua-43E55E?style=for-the-badge&logo=linktree&logoColor=white&labelColor=18181B"></a>
+  <img alt="Discord bxldia" src="https://img.shields.io/badge/Discord-bxldia-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=18181B">
+</p>
+
+**Gaming**, as **Beldia**:
+
+<p>
+  <a href="https://guns.lol/beldia"><img alt="guns.lol beldia" src="https://img.shields.io/badge/guns.lol-beldia-9B5CF6?style=for-the-badge&labelColor=18181B"></a>
+  <a href="https://x.com/Bxldia"><img alt="X @Bxldia" src="https://img.shields.io/badge/X-@Bxldia-E7E9EA?style=for-the-badge&logo=x&logoColor=white&labelColor=18181B"></a>
+</p>
 
 ## License
 
