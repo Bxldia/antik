@@ -343,7 +343,7 @@ button { font: inherit; color: inherit; }
 .sl { position: relative; height: 36px; cursor: pointer; touch-action: none; outline: none; }
 .sl .tr { position: absolute; left: 0; right: 0; top: 14px; height: 8px; border-radius: 4px; background: var(--raised); }
 .sl .fi { position: absolute; left: 0; top: 14px; height: 8px; border-radius: 4px; background: var(--lav); }
-.sl .th { position: absolute; top: 7px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--lav); border: 3px solid var(--bg); transition: transform 0.15s; }
+.sl .th { position: absolute; top: 7px; width: 22px; height: 22px; border-radius: 50%; background: var(--lav); border: 3px solid var(--bg); transition: transform 0.15s; }
 .sl:hover .th, .sl:focus .th { transform: scale(1.12); }
 .sl:focus-visible .tr { box-shadow: 0 0 0 2px var(--lav-glow); }
 .slhead { display: flex; justify-content: space-between; font-size: 12px; }
@@ -1894,8 +1894,9 @@ button { font: inherit; color: inherit; }
     var s = SLIDERS[id];
     var p = (settings[id] - s.min) / (s.max - s.min) * 100;
     var el = $(id);
-    el.querySelector(".fi").style.width = p + "%";
-    el.querySelector(".th").style.left = p + "%";
+    /* The knob (22 px) travels inside the track, so it never sticks out at 0 or 100 %. */
+    el.querySelector(".fi").style.width = "calc(" + p + "% + " + (11 - p * 0.22) + "px)";
+    el.querySelector(".th").style.left = "calc(" + p + "% - " + (p * 0.22) + "px)";
     el.setAttribute("aria-valuenow", settings[id]);
     $(id + "v").textContent = settings[id] + s.unit;
     bgApply();
@@ -1907,7 +1908,7 @@ button { font: inherit; color: inherit; }
     var active = false;
     var setFrom = function (e) {
       var r = el.getBoundingClientRect();
-      var t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      var t = Math.max(0, Math.min(1, (e.clientX - r.left - 11) / (r.width - 22)));
       settings[id] = Math.round(s.min + t * (s.max - s.min));
       paintSlider(id);
     };

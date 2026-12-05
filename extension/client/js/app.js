@@ -1001,8 +1001,9 @@
     var s = SLIDERS[id];
     var p = (settings[id] - s.min) / (s.max - s.min) * 100;
     var el = $(id);
-    el.querySelector(".fi").style.width = p + "%";
-    el.querySelector(".th").style.left = p + "%";
+    /* The knob (22 px) travels inside the track, so it never sticks out at 0 or 100 %. */
+    el.querySelector(".fi").style.width = "calc(" + p + "% + " + (11 - p * 0.22) + "px)";
+    el.querySelector(".th").style.left = "calc(" + p + "% - " + (p * 0.22) + "px)";
     el.setAttribute("aria-valuenow", settings[id]);
     $(id + "v").textContent = settings[id] + s.unit;
     bgApply();
@@ -1014,7 +1015,7 @@
     var active = false;
     var setFrom = function (e) {
       var r = el.getBoundingClientRect();
-      var t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      var t = Math.max(0, Math.min(1, (e.clientX - r.left - 11) / (r.width - 22)));
       settings[id] = Math.round(s.min + t * (s.max - s.min));
       paintSlider(id);
     };
