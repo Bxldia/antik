@@ -2,6 +2,13 @@
 
 All notable changes to Antik. Newest first.
 
+## 0.5.2 (2026-12-06): Collection first, clearer saving
+
+**Changed**
+- Your **Collection** is now at the top of the library, above the Essentials.
+- Saving a curve: after ☆ the name field gets a highlighted **Save** button and a **Cancel** button, and Apply is hidden until you save or cancel, so it can't be pressed by mistake. Pressing ☆ again also closes the field.
+- Clearer message when no keyframes are selected: "First select two keyframes in the timeline (click one, Shift+click the next)."
+
 ## 0.5.1 (2026-12-05): More room for presets
 
 **Changed**

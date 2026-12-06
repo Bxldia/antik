@@ -265,5 +265,5 @@ var antik = (function () {
     return fail(props.length ? "noPairs" : "noKeys");
   }
 
-  return { apply: apply, read: read, version: "0.5.1" };
+  return { apply: apply, read: read, version: "0.5.2" };
 })();

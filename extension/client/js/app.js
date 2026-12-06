@@ -495,7 +495,7 @@
   /* ---------- Apply and Read ---------- */
   var MESSAGES = {
     noComp: "Open a composition first.",
-    noKeys: "Select at least two keyframes.",
+    noKeys: "First select two keyframes in the timeline (click one, Shift+click the next).",
     noPairs: "Select two keyframes next to each other.",
     skippedAll: "These properties can't take a curve.",
     hold: "Hold keyframes have no curve to read.",
@@ -616,6 +616,7 @@
     $("nok").textContent = item ? "Rename" : "Save";
     $("nerr").textContent = "";
     $("saverow").classList.add("on");
+    ak.classList.add("saving");
     layout();
     input.focus();
     input.select();
@@ -624,6 +625,7 @@
   function closeSave() {
     saveMode = null;
     $("saverow").classList.remove("on");
+    ak.classList.remove("saving");
     layout();
   }
 
@@ -678,8 +680,13 @@
     });
   }
 
-  $("star").addEventListener("click", function () { openSave({ kind: "save" }); });
+  /* ☆ opens the name field; pressing it again closes it */
+  $("star").addEventListener("click", function () {
+    if (saveMode && saveMode.kind === "save") closeSave();
+    else openSave({ kind: "save" });
+  });
   $("nok").addEventListener("click", confirmSave);
+  $("ncancel").addEventListener("click", closeSave);
   $("nin").addEventListener("input", function () { $("nerr").textContent = ""; });
   $("nin").addEventListener("keydown", function (e) {
     if (e.key === "Enter") confirmSave();

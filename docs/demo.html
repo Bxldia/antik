@@ -299,6 +299,10 @@ button { font: inherit; color: inherit; }
 
 .saverow { display: none; flex-direction: column; gap: 4px; }
 .saverow.on { display: flex; }
+/* While a curve gets its name, Save is the only main action: Apply steps aside so it can't be hit by mistake */
+.ak.saving .apply { display: none; }
+.saveline .ghost { flex: none; max-width: 40%; }
+.ak.tiny #ncancel { display: none; } /* very narrow: Esc or ☆ again cancels */
 .saveline { display: flex; gap: 6px; min-width: 0; }
 .nin {
   flex: 1;
@@ -694,7 +698,8 @@ button { font: inherit; color: inherit; }
           <div class="saverow" id="saverow">
             <div class="saveline">
               <input class="nin" id="nin" maxlength="40" spellcheck="false" aria-label="Curve name">
-              <button class="ghost" id="nok">Save</button>
+              <button class="ghost" id="ncancel">Cancel</button>
+              <button class="ghost primary" id="nok">Save</button>
             </div>
             <span class="nerr" id="nerr"></span>
           </div>
@@ -703,11 +708,11 @@ button { font: inherit; color: inherit; }
         </section>
 
         <section class="right" id="right">
-          <div class="lbl">Essentials</div>
-          <div class="grid" id="ess"></div>
-          <div class="lbl lbl-gap">Collection</div>
+          <div class="lbl">Collection</div>
           <div class="grid" id="col"></div>
           <div class="empty" id="empty">Save a curve with &#9734; to collect it here.</div>
+          <div class="lbl lbl-gap">Essentials</div>
+          <div class="grid" id="ess"></div>
         </section>
       </main>
 
@@ -2083,7 +2088,7 @@ button { font: inherit; color: inherit; }
   /* ---------- Apply and Read ---------- */
   var MESSAGES = {
     noComp: "Open a composition first.",
-    noKeys: "Select at least two keyframes.",
+    noKeys: "First select two keyframes in the timeline (click one, Shift+click the next).",
     noPairs: "Select two keyframes next to each other.",
     skippedAll: "These properties can't take a curve.",
     hold: "Hold keyframes have no curve to read.",
@@ -2204,6 +2209,7 @@ button { font: inherit; color: inherit; }
     $("nok").textContent = item ? "Rename" : "Save";
     $("nerr").textContent = "";
     $("saverow").classList.add("on");
+    ak.classList.add("saving");
     layout();
     input.focus();
     input.select();
@@ -2212,6 +2218,7 @@ button { font: inherit; color: inherit; }
   function closeSave() {
     saveMode = null;
     $("saverow").classList.remove("on");
+    ak.classList.remove("saving");
     layout();
   }
 
@@ -2266,8 +2273,13 @@ button { font: inherit; color: inherit; }
     });
   }
 
-  $("star").addEventListener("click", function () { openSave({ kind: "save" }); });
+  /* ☆ opens the name field; pressing it again closes it */
+  $("star").addEventListener("click", function () {
+    if (saveMode && saveMode.kind === "save") closeSave();
+    else openSave({ kind: "save" });
+  });
   $("nok").addEventListener("click", confirmSave);
+  $("ncancel").addEventListener("click", closeSave);
   $("nin").addEventListener("input", function () { $("nerr").textContent = ""; });
   $("nin").addEventListener("keydown", function (e) {
     if (e.key === "Enter") confirmSave();

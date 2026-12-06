@@ -292,6 +292,10 @@ button { font: inherit; color: inherit; }
 
 .saverow { display: none; flex-direction: column; gap: 4px; }
 .saverow.on { display: flex; }
+/* While a curve gets its name, Save is the only main action: Apply steps aside so it can't be hit by mistake */
+.ak.saving .apply { display: none; }
+.saveline .ghost { flex: none; max-width: 40%; }
+.ak.tiny #ncancel { display: none; } /* very narrow: Esc or ☆ again cancels */
 .saveline { display: flex; gap: 6px; min-width: 0; }
 .nin {
   flex: 1;
