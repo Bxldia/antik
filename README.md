@@ -8,7 +8,8 @@
   <a href="#how-to-use">How to use</a> ·
   <a href="#about-me">About me</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/Bxldia/antik/issues">Report a bug</a>
+  <a href="https://github.com/Bxldia/antik/issues">Report a bug</a> ·
+  <a href="antikit/README.md"><b>Antikit</b></a>
 </p>
 
 <p align="center">
@@ -141,7 +142,8 @@ extension/            the panel that gets installed
   client/             panel UI: index.html, css/antik.css, js/curve.js (maths), js/bridge.js, js/theme.js (appearance), js/app.js
   host/antik.jsx      ExtendScript: apply and read curves inside After Effects
   icons/              panel icons
-docs/                 website, live demo and the images of this README
+antikit/              Antikit, the sibling toolkit panel (own README, installers and extension)
+docs/                 website, live demo and the images of this README (docs/antikit: the Antikit page)
 tools/                build-standalone.ps1 (live demo), build-icons.ps1 (icons), ae-test.jsx and ae-edge-test.jsx (tests in AE)
 install.ps1 / .sh     installers for Windows and macOS
 ```
@@ -191,6 +193,10 @@ I always wanted to build something of my own. With the help of AI, I made that p
   <a href="https://guns.lol/beldia"><img alt="guns.lol beldia" src="https://img.shields.io/badge/guns.lol-beldia-9B5CF6?style=for-the-badge&labelColor=18181B"></a>
   <a href="https://x.com/Bxldia"><img alt="X @Bxldia" src="https://img.shields.io/badge/X-@Bxldia-E7E9EA?style=for-the-badge&logo=x&logoColor=white&labelColor=18181B"></a>
 </p>
+
+## Also by me: Antikit
+
+**[Antikit](antikit/README.md)** is Antik's sibling: a free toolkit panel for the jobs around your keyframes. Project folders, clean up, precomps, new layers, aligning, label colours and pixel-exact text splitting, one click each. Same look, same one-line install. [Website & live demo](https://bxldia.github.io/antik/antikit/)
 
 ## License
 
