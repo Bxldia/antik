@@ -14,6 +14,3 @@ dist/
 
 # Local debug port for the panel (developers only, never shipped)
 extension/.debug
-
-# Same for Antikit
-antikit/extension/.debug
